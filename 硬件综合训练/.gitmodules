@@ -1,0 +1,3 @@
+[submodule "工具/vibe-logisim"]
+	path = 硬件综合训练/工具/vibe-logisim
+	url = https://github.com/FIY-pc/vibe-logisim
