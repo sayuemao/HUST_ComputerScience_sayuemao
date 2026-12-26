@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第7章 主存管理 · 详细讲义</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:22px 0 8px;font-size:17px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+.kp{display:inline-block;background:var(--purL);color:var(--pur);font-size:12px;padding:2px 10px;border-radius:12px;font-weight:600;margin-right:6px}
+.sol-step{display:flex;gap:12px;margin:10px 0;padding:10px 14px;background:var(--card);border-left:4px solid var(--acc);border-radius:0 8px 8px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sol-step .step-num{flex-shrink:0;width:26px;height:26px;background:var(--acc);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px}
+.sol-step .step-content{flex:1}
+.example-box{border:1px solid var(--bd);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--card);position:relative}
+.example-box .ex-tag{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:4px;font-weight:600}
+.collapse{margin-top:10px;border:1px dashed var(--bd);border-radius:6px;overflow:hidden;cursor:pointer}
+.collapse-head{padding:8px 14px;background:var(--code);font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
+.collapse .arrow{transition:transform .3s}
+.collapse.open .arrow{transform:rotate(90deg)}
+.collapse-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 14px}
+.collapse.open .collapse-body{max-height:12000px;padding:10px 14px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:10px 14px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:14px;line-height:1.5}
+svg{display:block;margin:10px 0}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📘 第 7 章 主存管理 · 详细讲义</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+<details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html" class="cur">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html">🚀 11 考前速通</a>
+</details>
+
+    <a href="#roadmap">🗺️ 这章考什么</a>
+    <a href="#overview">7.1 概述与五大功能</a>
+    <a href="#partition">7.2 分区存储管理</a>
+    <a href="#paging">7.3 页式存储</a>
+    <a href="#multi">7.4 多级页表</a>
+    <a href="#demand">7.5 请求分页与置换</a>
+    <a href="#seg">7.6 段式与段页式</a>
+    <a href="#examples">7.7 真题精讲（5 道）</a>
+    <a href="#warn">7.8 易错点</a>
+    <a href="#summary">7.9 本章小结</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="roadmap">
+      <h2>🗺️ 这章考什么</h2>
+      <div class="key">
+        每年 2 道大题，共 20 分上下：2026 年二-3（动态分区，8 分）+ 第五题（请求分页，14 分）；2025 年第 4 题（分区分配判定）+ 第 5 题（多级页表）；2022 年第五题（FIFO / LRU 缺页次数）。<br>
+        <strong>三个重点：</strong>① 动态分区分配 ② 多级页表级数计算 ③ 请求分页（地址转换 + LRU/FIFO + 访问时间）。
+      </div>
+    </section>
+
+    <section class="chapter" id="overview">
+      <h2>7.1 概述与五大功能</h2>
+      <p>内存（主存）是一块有限的空间，多个进程要同时用它——怎么分？</p>
+      <table>
+        <tr><th>怎么分内存</th><th>对应管理方式</th></tr>
+        <tr><td>大小不等的区域</td><td>分区、段式</td></tr>
+        <tr><td>大小相等的区域</td><td>页式</td></tr>
+        <tr><td>两者结合</td><td>段页式</td></tr>
+      </table>
+      <div class="key">
+        <strong>五大功能：</strong>① 地址映射（逻辑地址 → 物理地址）② 主存分配 ③ 主存扩充（虚拟存储器）④ 存储保护（界地址寄存器）⑤ 回收。<br>
+        <strong>虚拟存储器：</strong>程序全放磁盘上，只把当前要用的部分装进内存——所以「看起来内存比实际大」。靠的是程序的<strong>局部性原理</strong>。
+      </div>
+      <div class="tip"><strong>一维地址</strong> = 连续的线性地址（页式用，只要一个偏移量）；<strong>二维地址</strong> = 段号 + 段内偏移（段式用）。</div>
+    </section>
+
+    <section class="chapter" id="partition">
+      <h2>7.2 分区存储管理（动态分区）</h2>
+      <div class="key">
+        <strong>动态分区：</strong>进程要多少内存就切多大给它，用完还回来（动态地切、动态地合）。
+      </div>
+      <ul style="margin:0 0 10px 20px">
+        <li><strong>分配：</strong>找一块够大的空闲区：大小刚好就全给它；大了就切走请求的部分，剩下一块小的空闲区。</li>
+        <li><strong>回收：</strong>还回来的区和旁边的空闲区挨着就合并成一大块（避免碎片）。</li>
+      </ul>
+      <h3>三种放置策略（必考）</h3>
+      <table>
+        <tr><th>算法</th><th>挑哪块空闲区</th><th>空闲区队列按什么排</th><th>特点</th></tr>
+        <tr><td><strong>首次适应</strong> First Fit</td><td>地址最低、够用的那块</td><td>按地址从低到高</td><td>保留高地址的大空闲区；碎片较多</td></tr>
+        <tr><td><strong>最佳适应</strong> Best Fit</td><td>够用的里面<strong>最小</strong>的那块</td><td>按大小从小到大</td><td>省大块；会产生很多小碎片</td></tr>
+        <tr><td><strong>最坏适应</strong> Worst Fit</td><td>够用的里面<strong>最大</strong>的那块</td><td>按大小从大到小</td><td>避免小碎片；大块可能很快用完</td></tr>
+      </table>
+      <svg viewBox="0 0 680 160" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <text x="10" y="22" font-size="12" fill="#4a4a6a">初始空闲区（按地址）：</text>
+        <rect x="140" y="8" width="130" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="205" y="28" text-anchor="middle" font-size="12">60KB @20</text>
+        <rect x="280" y="8" width="80" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="320" y="28" text-anchor="middle" font-size="12">30KB @150</text>
+        <rect x="370" y="8" width="90" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="415" y="28" text-anchor="middle" font-size="12">40KB @260</text>
+        <text x="10" y="72" font-size="12" fill="#4a4a6a">首次适应（A=38，B=48）：</text>
+        <rect x="150" y="58" width="60" height="30" fill="#e8f0fa" stroke="#2d5a8e"/><text x="180" y="78" text-anchor="middle" font-size="11">22KB@58</text>
+        <rect x="220" y="58" width="80" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="260" y="78" text-anchor="middle" font-size="11">30KB@150</text>
+        <rect x="310" y="58" width="90" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="355" y="78" text-anchor="middle" font-size="11">40KB@260</text>
+        <text x="410" y="78" font-size="11" fill="#c0392b">B 分不了（都 &lt; 48）</text>
+        <text x="10" y="122" font-size="12" fill="#4a4a6a">最佳适应：</text>
+        <rect x="100" y="108" width="60" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="130" y="128" text-anchor="middle" font-size="11">12KB@68</text>
+        <rect x="170" y="108" width="80" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="210" y="128" text-anchor="middle" font-size="11">30KB@150</text>
+        <rect x="260" y="108" width="60" height="30" fill="#e8f0fa" stroke="#2d5a8e"/><text x="290" y="128" text-anchor="middle" font-size="11">2KB@298</text>
+      </svg>
+      <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-1 分区分配后的空闲区队列（2026 二-3）</p>
+      <div class="routine">
+        <p><strong>画「分配后空闲区队列」的步骤：</strong></p>
+        <ol>
+          <li>把初始空闲区写成「（起始地址，大小）」</li>
+          <li>按算法一个个分：从哪块扣、剩多少、剩余区起始地址 = 原起始 + 分配大小</li>
+          <li>按地址从低到高画：<code>Head → [起始, 大小] → [起始, 大小] → NULL</code></li>
+        </ol>
+      </div>
+      <div class="tip"><strong>碎片：</strong>已分配区之间零散的小空闲区（外部碎片）；<strong>拼接（紧凑）</strong>：把已分配的信息挪一挪，把空闲区合成一大块（费 CPU）。</div>
+    </section>
+
+    <section class="chapter" id="paging">
+      <h2>7.3 页式存储</h2>
+      <div class="key">
+        把程序切成等大的<strong>页</strong>，把内存切成等大的<strong>块</strong>（页和块一样大）。每个进程有一张<strong>页表</strong>：页号 → 块号。
+      </div>
+      <h3>地址变换（必背）</h3>
+      <div class="routine">
+<pre>虚地址 = 页号 p + 页内偏移 w
+物理地址 = 块号 b × 页面大小 + 页内偏移 w
+
+怎么拆：页面大小 = 2^k → 低 k 位是页内偏移，剩下的高位是页号</pre>
+      </div>
+      <svg viewBox="0 0 680 150" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs><marker id="a71" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#4a4a6a"/></marker></defs>
+        <text x="10" y="30" font-size="12">虚地址</text>
+        <rect x="70" y="12" width="90" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="115" y="31" text-anchor="middle" font-size="12">页号 p</text>
+        <rect x="160" y="12" width="130" height="28" fill="#f0ede6" stroke="#999"/><text x="225" y="31" text-anchor="middle" font-size="12">页内偏移 w</text>
+        <line x1="115" y1="40" x2="115" y2="62" stroke="#4a4a6a" marker-end="url(#a71)"/>
+        <rect x="50" y="62" width="130" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="115" y="82" text-anchor="middle" font-size="12">页表：p → b</text>
+        <line x1="115" y1="92" x2="115" y2="112" stroke="#4a4a6a" marker-end="url(#a71)"/>
+        <text x="10" y="130" font-size="12">物理地址</text>
+        <rect x="70" y="112" width="90" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="115" y="131" text-anchor="middle" font-size="12">块号 b</text>
+        <rect x="160" y="112" width="130" height="28" fill="#f0ede6" stroke="#999"/><text x="225" y="131" text-anchor="middle" font-size="12">页内偏移 w</text>
+        <text x="340" y="50" font-size="12" fill="#4a4a6a">查页表拿到块号 b</text>
+        <text x="340" y="80" font-size="12" fill="#4a4a6a">偏移 w 不变</text>
+        <text x="340" y="110" font-size="12" fill="#4a4a6a">拼起来 = 物理地址</text>
+      </svg>
+      <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-2 页式地址变换：页号查页表得块号，偏移不动</p>
+      <div class="example-box">
+        <span class="ex-tag">教材例题</span>
+        <p><strong>题目：</strong>页面大小 1KB，虚地址 2500，页表查得页号 2 对应块号 7，求物理地址。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body"><p>2500 = 2 × 1024 + 452 → 页号 2、偏移 452；物理地址 = 7 × 1024 + 452 = 7620。</p></div>
+        </div>
+      </div>
+      <div class="tip"><strong>快表（TLB）：</strong>页表的高速缓存，先查快表，命中就直接拿到块号，不用去内存查页表。<br>
+      <strong>访存次数：</strong>一级页表 = 2 次（查页表 + 读数据）；n 级页表 = n + 1 次。</div>
+    </section>
+
+    <section class="chapter" id="multi">
+      <h2>7.4 多级页表级数计算（2025 第 5 题，必会）</h2>
+
+      <h3>先搞懂：为什么一张页表「装不下」就要分级？</h3>
+      <p>页表本身也是数据，也要放在<strong>内存</strong>里。为了能靠「页表起始地址 + 页号 × 页表项大小」一步算出表项位置，<strong>单级页表必须整张连续占满一个物理页框</strong>（不然查页表又得先查「页表放在哪」，无限套娃）。</p>
+      <p>所以一张页表的容量是有上限的：</p>
+      <div class="routine">
+<pre>一张页表最多能装的表项数  N = 页面大小 ÷ 页表项大小
+一张页表最多能管理的虚页号位数  b = log₂(N)
+
+打个比方：一张页表 = 一本书的「目录页」，一页纸最多印 N 行目录。
+虚页号有 p 位 = 要索引 2^p 页；如果 p &gt; b，这一页目录印不下 →
+就把虚页号切成几段，每段 ≤ b 位，每段单独做一张页表：
+  第 1 段 → 页目录（一级页表），它的每一项指向下一级页表
+  第 2 段 → 二级页表，它的每一项指向真正的物理页框</pre>
+      </div>
+
+      <h3>四步公式（背下来就能套任何题）</h3>
+      <div class="routine">
+<pre>第 1 步  页内偏移位数 d = log₂(页面大小)          （页面多大，低几位就是偏移）
+第 2 步  虚页号位数   p = 虚拟地址位数 − d        （剩下的高位全给页号）
+第 3 步  单张页表最多覆盖位数 b = log₂(页面大小 ÷ 页表项大小)
+第 4 步  最少级数 k = ⌈p ÷ b⌉（向上取整）；访存次数 = k + 1
+         每级分几位：从最高位起每级最多 b 位，最后一级拿剩下的</pre>
+      </div>
+      <div class="tip"><strong>为什么访存次数是 k + 1：</strong>每过一级页表就要读一次内存（读表项），最后还要读一次真正的<strong>数据</strong>。1 级页表 = 读页表 1 次 + 读数据 1 次 = 2 次；2 级页表 = 读页目录 1 次 + 读二级页表 1 次 + 读数据 1 次 = 3 次。</div>
+
+      <h3>2025 第 5 题逐位走查</h3>
+      <p><strong>题目：</strong>虚拟地址和物理地址均为 20 位，页表项和页目录项均为 16 位对齐（即每项 2B）。(1) 页面 2KB；(2) 页面 1KB。分别求最少几级页表、每级几位、地址转换需要几次访存。</p>
+
+      <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">页面 2KB：p = 9 ≤ b = 10 → 1 级</span>
+<pre>d = log₂(2KB) = log₂(2048) = 11 位      ← 低 11 位是页内偏移
+p = 20 − 11 = 9 位                     ← 高 9 位是虚页号（可索引 2⁹ = 512 页）
+N = 2KB ÷ 2B = 1024 = 2¹⁰ 项           ← 一张页表最多装 1024 项
+b = log₂(1024) = 10 位                 ← 一张页表最多管 10 位虚页号
+9 ≤ 10 → 1 级就够了！
+实际页表大小 = 512 项 × 2B = 1KB ≤ 2KB（确实能塞进一个物理页）
+地址拆法：9 位页号 + 11 位偏移；访存 = 1 + 1 = 2 次</pre></div></div>
+
+      <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">页面 1KB：p = 10 &gt; b = 9 → 2 级</span>
+<pre>d = log₂(1KB) = log₂(1024) = 10 位      ← 低 10 位是页内偏移
+p = 20 − 10 = 10 位                    ← 高 10 位是虚页号（可索引 2¹⁰ = 1024 页）
+N = 1KB ÷ 2B = 512 = 2⁹ 项             ← 一张页表最多装 512 项（比 2KB 页时少一半！）
+b = log₂(512) = 9 位                   ← 一张页表最多管 9 位虚页号
+10 &gt; 9 → 一张表装不下，要拆 2 级：
+  一级（页目录）分 1 位 → 2¹ = 2 项（4B，占页目录第一小块）
+  二级页表分 9 位     → 2⁹ = 512 项（512 × 2B = 1KB，正好一页）
+  页内偏移 10 位      → 1 + 9 + 10 = 20 位 ✔
+访存 = 2 + 1 = 3 次</pre></div></div>
+
+      <svg viewBox="0 0 680 330" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+        <text x="14" y="22" font-size="12" font-weight="bold" fill="#2d5a8e">20 位虚拟地址怎么拆（每 1 位 = 32px，整条 640px = 20 位）</text>
+        <text x="14" y="54" font-size="11" font-weight="bold" fill="#2d5a8e">(1) 2KB 页：1 级</text>
+        <rect x="14" y="62" width="288" height="30" fill="#e8f0fa" stroke="#2d5a8e"/><text x="158" y="82" text-anchor="middle" font-size="12" fill="#2d5a8e">虚页号 9 位（512 项）</text>
+        <rect x="302" y="62" width="352" height="30" fill="#f0ede6" stroke="#999"/><text x="478" y="82" text-anchor="middle" font-size="12">页内偏移 11 位</text>
+        <text x="14" y="114" font-size="11" fill="#4a4a6a">查表链：9 位页号 → 单级页表（512 项 × 2B = 1KB，能放进 2KB 页） → 块号 + 11 位偏移 → 物理地址</text>
+        <text x="14" y="140" font-size="11" font-weight="bold" fill="#27ae60">访存 2 次：① 查页表　② 读数据</text>
+
+        <line x1="14" y1="156" x2="666" y2="156" stroke="#e0ddd5"/>
+        <text x="14" y="184" font-size="11" font-weight="bold" fill="#e67e22">(2) 1KB 页：2 级</text>
+        <rect x="14" y="192" width="32" height="30" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/><text x="30" y="212" text-anchor="middle" font-size="11" fill="#27ae60">1</text>
+        <rect x="46" y="192" width="288" height="30" fill="#e8f0fa" stroke="#2d5a8e"/><text x="190" y="212" text-anchor="middle" font-size="12" fill="#2d5a8e">二级页号 9 位（512 项）</text>
+        <rect x="334" y="192" width="320" height="30" fill="#f0ede6" stroke="#999"/><text x="494" y="212" text-anchor="middle" font-size="12">页内偏移 10 位</text>
+        <text x="14" y="210" font-size="9" fill="#27ae60" text-anchor="middle"></text>
+        <text x="30" y="238" text-anchor="middle" font-size="9" fill="#27ae60">一级1位</text>
+        <text x="190" y="238" text-anchor="middle" font-size="9" fill="#2d5a8e">二级9位</text>
+        <text x="494" y="238" text-anchor="middle" font-size="9" fill="#4a4a6a">偏移10位</text>
+
+        <rect x="14" y="252" width="150" height="40" rx="4" fill="#eafaf1" stroke="#27ae60"/><text x="89" y="269" text-anchor="middle" font-size="11">页目录（2 项）</text><text x="89" y="285" text-anchor="middle" font-size="10" fill="#4a4a6a">由最高 1 位选</text>
+        <rect x="200" y="252" width="180" height="40" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="290" y="269" text-anchor="middle" font-size="11">二级页表（512 项）</text><text x="290" y="285" text-anchor="middle" font-size="10" fill="#4a4a6a">由中间 9 位选</text>
+        <rect x="416" y="252" width="234" height="40" rx="4" fill="#f0ede6" stroke="#999"/><text x="533" y="269" text-anchor="middle" font-size="11">物理页框 + 偏移 10 位</text><text x="533" y="285" text-anchor="middle" font-size="10" fill="#4a4a6a">读出真正的数据</text>
+        <g stroke="#2d5a8e" stroke-width="1.4" fill="none">
+          <path d="M164,272 L198,272"/><path d="M380,272 L414,272"/>
+        </g>
+        <text x="14" y="316" font-size="11" font-weight="bold" fill="#e67e22">访存 3 次：① 查页目录　② 查二级页表　③ 读数据</text>
+      </svg>
+      <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-3 2025 第 5 题：20 位虚拟地址在 2KB 页 / 1KB 页两种情况下的逐位拆分与查表链</p>
+
+      <table>
+        <tr><th>页面大小</th><th>偏移 d</th><th>虚页号 p</th><th>一页能装表项 N</th><th>单级覆盖 b</th><th>最少级数</th><th>每级位数</th><th>访存次数</th></tr>
+        <tr><td><strong>2KB</strong></td><td>11 位</td><td>9 位</td><td>2KB/2B = 2¹⁰</td><td>10 位</td><td><strong>1 级</strong></td><td>9</td><td><strong>2 次</strong></td></tr>
+        <tr><td><strong>1KB</strong></td><td>10 位</td><td>10 位</td><td>1KB/2B = 2⁹</td><td>9 位</td><td><strong>2 级</strong></td><td>1 + 9</td><td><strong>3 次</strong></td></tr>
+      </table>
+      <div class="warn"><strong>最容易错的地方：</strong>① b 不是固定值！页面从 2KB 变 1KB，一页能装的页表项数从 2¹⁰ 减半成 2⁹，b 就从 10 变成 9，所以同样 20 位地址，2KB 页 1 级就够、1KB 页却要 2 级；② 1KB 页拆两级时是「<strong>一级 1 位 + 二级 9 位</strong>」，不是「1 级 9 位 + 2 级 1 位」——页目录在地址<strong>高位</strong>，越靠近数据的越靠低位；③ 别忘了页表项大小（本题 2B），它不是 1B。</div>
+    </section>
+
+    <section class="chapter" id="demand">
+      <h2>7.5 请求分页与置换算法</h2>
+      <div class="key">
+        <strong>请求分页：</strong>程序不用全装进内存，用到哪页装哪页；用到不在内存的页 → 触发<strong>缺页中断</strong> → 把它调进来 → <strong>重新执行刚才那条指令</strong>。
+      </div>
+      <table>
+        <tr><th>页表项多出来的字段</th><th>意思</th></tr>
+        <tr><td>中断位</td><td>0 = 在内存；1 = 不在内存（缺页）</td></tr>
+        <tr><td>辅存地址</td><td>这页在磁盘的哪里</td></tr>
+        <tr><td>引用位 / 改变位</td><td>有没有被访问过 / 有没有被改过</td></tr>
+      </table>
+      <div class="routine">
+        <p><strong>缺页处理五步：</strong></p>
+        <ol>
+          <li>拆虚地址得到页号 → 查页表</li>
+          <li>中断位 = 1 → 触发缺页中断</li>
+          <li>内存有空闲块 → 从磁盘调入；没空 → 执行页面淘汰</li>
+          <li>改页表</li>
+          <li>重新执行刚才那条指令</li>
+        </ol>
+      </div>
+      <table>
+        <tr><th>置换算法</th><th>淘汰谁</th><th>备注</th></tr>
+        <tr><td>OPT 最佳</td><td>以后再也不用的 / 最晚才用的</td><td>理论最优，实现不了</td></tr>
+        <tr><td>FIFO 先进先出</td><td>最早进来的</td><td>简单；可能 Belady 异常（块多了缺页反而多）</td></tr>
+        <tr><td>LRU 最近最久未使用</td><td>最久没被访问的</td><td>接近最优；要记访问顺序</td></tr>
+        <tr><td>CLOCK 近似</td><td>引用位为 0 的</td><td>LRU 的廉价版</td></tr>
+      </table>
+      <div class="tip"><strong>公式：</strong>缺页率 = 缺页次数 ÷ (成功访问次数 + 缺页次数)；<strong>颠簸</strong> = 来回换页，系统卡死。</div>
+    
+      <h3>📜 经典主存管理真题精讲（4 道，全部展开）</h3>
+
+      <!-- 真题 1 -->
+      <div class="example-box">
+        <span class="ex-tag">2019-2020 B 卷 第六题（12 分）</span>
+        <p><strong>题目：</strong>在一请求分页系统中，某程序在一个时间段内有如下存储器引用：220、3510、1900、900、4300、300、5500（以上为虚存的逻辑地址）。假定内存中每块大小为 1024B，系统分配给该作业的内存块数为 3 块。回答：<br>
+        (1) 给出存储器引用序列对应的页面走向。（4 分）<br>
+        (2) 设程序开始运行时已装入第 0 页。在 FIFO 和 LRU 算法下，分别画出每次访问时该程序的内存页面情况，并给出缺页中断次数。（8 分）</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">(1) 逻辑地址 ÷ 块大小，取整 = 页号</span>
+<pre>220  ÷1024 = 0 余 220    → 页 0
+3510 ÷1024 = 3 余 438    → 页 3
+1900 ÷1024 = 1 余 876    → 页 1
+900  ÷1024 = 0 余 900    → 页 0
+4300 ÷1024 = 4 余 204    → 页 4
+300  ÷1024 = 0 余 300    → 页 0
+5500 ÷1024 = 5 余 380    → 页 5
+页面走向：0, 3, 1, 0, 4, 0, 5</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(2) FIFO：淘汰最早进来的（初始第 0 页已装入，不计入缺页）</span>
+              <table>
+                <tr><th>访问页</th><th>0（已装入）</th><th>3</th><th>1</th><th>0</th><th>4</th><th>0</th><th>5</th></tr>
+                <tr><td>内存页框</td><td>0, —, —</td><td>0, 3, —</td><td>0, 3, 1</td><td>0, 3, 1</td><td>4, 3, 1</td><td>4, 0, 1</td><td>4, 0, 5</td></tr>
+                <tr><td>淘汰谁</td><td>—</td><td>—</td><td>—</td><td>命中</td><td><strong>0</strong></td><td><strong>3</strong></td><td><strong>1</strong></td></tr>
+                <tr><td>缺页？</td><td>否</td><td>缺 1</td><td>缺 2</td><td>否</td><td>缺 3</td><td>缺 4</td><td>缺 5</td></tr>
+              </table>
+              <p>FIFO 按进入顺序 <code>0 → 3 → 1</code>，满 3 块后第 5 次访问页 4 时最老的页 0 被换出；依此类推。</p>
+              <div class="key">FIFO 缺页中断 <strong>5 次</strong>。</div></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">LRU：淘汰最近最久未使用的</span>
+              <table>
+                <tr><th>访问页</th><th>0（已装入）</th><th>3</th><th>1</th><th>0</th><th>4</th><th>0</th><th>5</th></tr>
+                <tr><td>内存页框</td><td>0, —, —</td><td>0, 3, —</td><td>0, 3, 1</td><td>0, 3, 1</td><td>0, 4, 1</td><td>0, 4, 1</td><td>0, 4, 5</td></tr>
+                <tr><td>淘汰谁</td><td>—</td><td>—</td><td>—</td><td>命中（0 刚用过）</td><td><strong>3</strong></td><td>命中</td><td><strong>1</strong></td></tr>
+                <tr><td>缺页？</td><td>否</td><td>缺 1</td><td>缺 2</td><td>否</td><td>缺 3</td><td>否</td><td>缺 4</td></tr>
+              </table>
+              <p>访问 0 时把页 0 刷新为「最近使用」，所以访问 4 时最久没用的是页 <strong>3</strong>（FIFO 此时换的是 0，这就是两者分道扬镳的地方）；访问 5 时最久没用的是页 1。</p>
+              <div class="key">LRU 缺页中断 <strong>4 次</strong>（比 FIFO 少 1 次）。</div></div></div>
+            <div class="sol-step"><span class="step-num">4</span><div class="step-content"><span class="kp">把两种算法的内存页面画出来</span>
+              <svg viewBox="0 0 680 306" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px"><text x="10" y="24" font-size="12" fill="#2d5a8e">2019-2020 B 卷第六题：3 块内存页面变化（红=缺页，绿=命中）</text><text x="170.0" y="24" text-anchor="middle" font-size="12" font-weight="bold">访问 0(已装入)</text><text x="246.0" y="24" text-anchor="middle" font-size="12" font-weight="bold">访问 3</text><text x="322.0" y="24" text-anchor="middle" font-size="12" font-weight="bold">访问 1</text><text x="398.0" y="24" text-anchor="middle" font-size="12" font-weight="bold">访问 0</text><text x="474.0" y="24" text-anchor="middle" font-size="12" font-weight="bold">访问 4</text><text x="550.0" y="24" text-anchor="middle" font-size="12" font-weight="bold">访问 0</text><text x="626.0" y="24" text-anchor="middle" font-size="12" font-weight="bold">访问 5</text><text x="10" y="96" font-size="13" font-weight="bold" fill="#2d5a8e">FIFO</text><text x="170.0" y="57" text-anchor="middle" font-size="10" fill="#c0392b">已装入</text><rect x="134" y="62" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="170.0" y="77" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="134" y="86" width="72" height="21" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><rect x="134" y="110" width="72" height="21" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><text x="246.0" y="57" text-anchor="middle" font-size="10" fill="#c0392b">缺1</text><rect x="210" y="62" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="246.0" y="77" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="210" y="86" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="246.0" y="101" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="210" y="110" width="72" height="21" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><text x="322.0" y="57" text-anchor="middle" font-size="10" fill="#c0392b">缺2</text><rect x="286" y="62" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="322.0" y="77" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="286" y="86" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="322.0" y="101" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="286" y="110" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="322.0" y="125" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="398.0" y="57" text-anchor="middle" font-size="10" fill="#27ae60">命中</text><rect x="362" y="62" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="398.0" y="77" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="362" y="86" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="398.0" y="101" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="362" y="110" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="398.0" y="125" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="474.0" y="57" text-anchor="middle" font-size="10" fill="#c0392b">缺3</text><rect x="438" y="62" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="474.0" y="77" text-anchor="middle" font-size="12" font-weight="bold">4</text><rect x="438" y="86" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="474.0" y="101" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="438" y="110" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="474.0" y="125" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="550.0" y="57" text-anchor="middle" font-size="10" fill="#c0392b">缺4</text><rect x="514" y="62" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="550.0" y="77" text-anchor="middle" font-size="12" font-weight="bold">4</text><rect x="514" y="86" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="550.0" y="101" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="514" y="110" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="550.0" y="125" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="626.0" y="57" text-anchor="middle" font-size="10" fill="#c0392b">缺5</text><rect x="590" y="62" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="626.0" y="77" text-anchor="middle" font-size="12" font-weight="bold">4</text><rect x="590" y="86" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="626.0" y="101" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="590" y="110" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="626.0" y="125" text-anchor="middle" font-size="12" font-weight="bold">5</text><text x="10" y="214" font-size="13" font-weight="bold" fill="#2d5a8e">LRU</text><text x="170.0" y="175" text-anchor="middle" font-size="10" fill="#c0392b">已装入</text><rect x="134" y="180" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="170.0" y="195" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="134" y="204" width="72" height="21" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><rect x="134" y="228" width="72" height="21" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><text x="246.0" y="175" text-anchor="middle" font-size="10" fill="#c0392b">缺1</text><rect x="210" y="180" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="246.0" y="195" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="210" y="204" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="246.0" y="219" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="210" y="228" width="72" height="21" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><text x="322.0" y="175" text-anchor="middle" font-size="10" fill="#c0392b">缺2</text><rect x="286" y="180" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="322.0" y="195" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="286" y="204" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="322.0" y="219" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="286" y="228" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="322.0" y="243" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="398.0" y="175" text-anchor="middle" font-size="10" fill="#27ae60">命中</text><rect x="362" y="180" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="398.0" y="195" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="362" y="204" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="398.0" y="219" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="362" y="228" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="398.0" y="243" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="474.0" y="175" text-anchor="middle" font-size="10" fill="#c0392b">缺3</text><rect x="438" y="180" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="474.0" y="195" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="438" y="204" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="474.0" y="219" text-anchor="middle" font-size="12" font-weight="bold">4</text><rect x="438" y="228" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="474.0" y="243" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="550.0" y="175" text-anchor="middle" font-size="10" fill="#c0392b">缺4</text><rect x="514" y="180" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="550.0" y="195" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="514" y="204" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="550.0" y="219" text-anchor="middle" font-size="12" font-weight="bold">4</text><rect x="514" y="228" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="550.0" y="243" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="626.0" y="175" text-anchor="middle" font-size="10" fill="#c0392b">缺5</text><rect x="590" y="180" width="72" height="21" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="626.0" y="195" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="590" y="204" width="72" height="21" rx="3" fill="#fef5e7" stroke="#c9c5bc"/><text x="626.0" y="219" text-anchor="middle" font-size="12" font-weight="bold">4</text><rect x="590" y="228" width="72" height="21" rx="3" fill="#f4ecf7" stroke="#c9c5bc"/><text x="626.0" y="243" text-anchor="middle" font-size="12" font-weight="bold">5</text></svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-4 FIFO 5 次缺页 / LRU 4 次缺页（每列自上而下为 3 个页框）</p></div></div>
+            <div class="warn"><strong>踩分点：</strong>页面走向 4 分（每错一处扣 0.5~1 分）；FIFO 5 次、LRU 4 次且每步内存页面画对得 8 分。注意「已装入第 0 页」= 第一次访问 0 是<strong>命中</strong>，不要再算一次缺页。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真题 2 -->
+      <div class="example-box">
+        <span class="ex-tag">2020-2021 A 卷 第五题（10 分）</span>
+        <p><strong>题目：</strong>在请求分页系统中，某进程 A 有 8 个页面，系统为其分配了 3 个主存块。该进程执行过程中访问页面的轨迹是 <code>0, 2, 1, 0, 5, 3, 0, 2</code>。试用<strong>页号栈</strong>的方法回答：<br>
+        (1) 采用 FIFO 替换算法，缺页中断次数是多少？画图给出每一次页面访问前后的情况。（5 分）<br>
+        (2) 采用 LRU 替换算法，缺页中断次数是多少？画图给出每一次页面访问前后的情况。（5 分）</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">FIFO 页号栈（栈顶 = 最新进入，栈底 = 最早进入，淘汰栈底）</span>
+<table>
+<tr><th>访问页</th><th>0</th><th>2</th><th>1</th><th>0</th><th>5</th><th>3</th><th>0</th><th>2</th></tr>
+<tr><td>栈顶</td><td>—</td><td>2</td><td>1</td><td>1</td><td>5</td><td>3</td><td>0</td><td>2</td></tr>
+<tr><td>中间</td><td>—</td><td>—</td><td>2</td><td>2</td><td>1</td><td>5</td><td>3</td><td>0</td></tr>
+<tr><td>栈底</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td><td>1</td><td>5</td><td>3</td></tr>
+<tr><td>缺页？</td><td>✔</td><td>✔</td><td>✔</td><td>命中</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+</table>
+              <p>逐次说明：<code>0</code> 入栈 → <code>2</code> 入栈 → <code>1</code> 入栈（3 块满）→ <code>0</code> 已在栈中（命中）→ 访问 <code>5</code> 淘汰栈底的 <code>0</code> → 访问 <code>3</code> 淘汰 <code>2</code> → 访问 <code>0</code> 淘汰 <code>1</code> → 访问 <code>2</code> 淘汰 <code>5</code>。</p>
+              <div class="key">(1) FIFO 缺页中断 <strong>7 次</strong>（仅第 4 次访问页 0 命中）。</div></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">LRU 页号栈（栈顶 = 最近刚用过，栈底 = 最久未用，淘汰栈底；命中也要把该页移到栈顶）</span>
+<table>
+<tr><th>访问页</th><th>0</th><th>2</th><th>1</th><th>0</th><th>5</th><th>3</th><th>0</th><th>2</th></tr>
+<tr><td>栈顶</td><td>0</td><td>2</td><td>1</td><td>0</td><td>5</td><td>3</td><td>0</td><td>2</td></tr>
+<tr><td>中间</td><td>—</td><td>0</td><td>2</td><td>1</td><td>0</td><td>5</td><td>3</td><td>0</td></tr>
+<tr><td>栈底</td><td>—</td><td>—</td><td>0</td><td>2</td><td>1</td><td>0</td><td>5</td><td>3</td></tr>
+<tr><td>缺页？</td><td>✔</td><td>✔</td><td>✔</td><td>命中</td><td>✔</td><td>✔</td><td>命中</td><td>✔</td></tr>
+</table>
+              <p>逐次说明：<code>0,2,1</code> 依次入栈占满 3 块 → 访问 <code>0</code> 命中，把 0 移到栈顶、栈底变成 <code>2</code> → 访问 <code>5</code> 淘汰栈底的 <code>2</code> → 访问 <code>3</code> 淘汰 <code>1</code> → 访问 <code>0</code> 命中并移到栈顶 → 访问 <code>2</code> 淘汰栈底的 <code>5</code>。</p>
+              <div class="key">(2) LRU 缺页中断 <strong>6 次</strong>（第 4、7 次访问页 0 命中）。</div></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">页号栈画出来（对照官方答案的栈图）</span>
+              <svg viewBox="0 0 680 168" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px"><text x="8" y="22" font-size="12" font-weight="bold" fill="#2d5a8e">FIFO 页号栈（栈顶最新进入，淘汰栈底）</text><text x="121.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 0</text><text x="121.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="88" y="54" width="66" height="22" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><rect x="88" y="78" width="66" height="22" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><rect x="88" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="121.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">0</text><text x="90" y="132" font-size="9" fill="#4a4a6a">↑栈顶/↓栈底</text><text x="191.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 2</text><text x="191.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="158" y="54" width="66" height="22" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><rect x="158" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="191.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">2</text><rect x="158" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="191.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">0</text><text x="160" y="132" font-size="9" fill="#4a4a6a"></text><text x="261.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 1</text><text x="261.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="228" y="54" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="261.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">1</text><rect x="228" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="261.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">2</text><rect x="228" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="261.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">0</text><text x="230" y="132" font-size="9" fill="#4a4a6a"></text><text x="331.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 0</text><text x="331.0" y="148" text-anchor="middle" font-size="10" fill="#27ae60">命中</text><rect x="298" y="54" width="66" height="22" rx="3" fill="#fdecea" stroke="#c9c5bc"/><text x="331.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">1</text><rect x="298" y="78" width="66" height="22" rx="3" fill="#fdecea" stroke="#c9c5bc"/><text x="331.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">2</text><rect x="298" y="102" width="66" height="22" rx="3" fill="#fdecea" stroke="#c9c5bc"/><text x="331.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">0</text><text x="300" y="132" font-size="9" fill="#4a4a6a"></text><text x="401.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 5</text><text x="401.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="368" y="54" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="401.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">5</text><rect x="368" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="401.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">1</text><rect x="368" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="401.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">2</text><text x="370" y="132" font-size="9" fill="#4a4a6a"></text><text x="471.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 3</text><text x="471.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="438" y="54" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="471.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="438" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="471.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">5</text><rect x="438" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="471.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="440" y="132" font-size="9" fill="#4a4a6a"></text><text x="541.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 0</text><text x="541.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="508" y="54" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="541.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="508" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="541.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="508" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="541.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">5</text><text x="510" y="132" font-size="9" fill="#4a4a6a"></text><text x="611.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 2</text><text x="611.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="578" y="54" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="611.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">2</text><rect x="578" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="611.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="578" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="611.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">3</text><text x="580" y="132" font-size="9" fill="#4a4a6a"></text></svg><p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-5 FIFO 页号栈：7 次缺页（仅第 4 次访问页 0 命中）</p>
+<svg viewBox="0 0 680 168" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px"><text x="8" y="22" font-size="12" font-weight="bold" fill="#2d5a8e">LRU 页号栈（栈顶最近使用，淘汰栈底；命中要移到栈顶）</text><text x="121.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 0</text><text x="121.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="88" y="54" width="66" height="22" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><rect x="88" y="78" width="66" height="22" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><rect x="88" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="121.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">0</text><text x="90" y="132" font-size="9" fill="#4a4a6a">↑栈顶/↓栈底</text><text x="191.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 2</text><text x="191.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="158" y="54" width="66" height="22" rx="3" fill="#f0ede6" stroke="#c9c5bc"/><rect x="158" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="191.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">2</text><rect x="158" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="191.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">0</text><text x="160" y="132" font-size="9" fill="#4a4a6a"></text><text x="261.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 1</text><text x="261.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="228" y="54" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="261.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">1</text><rect x="228" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="261.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">2</text><rect x="228" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="261.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">0</text><text x="230" y="132" font-size="9" fill="#4a4a6a"></text><text x="331.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 0</text><text x="331.0" y="148" text-anchor="middle" font-size="10" fill="#27ae60">命中</text><rect x="298" y="54" width="66" height="22" rx="3" fill="#fdecea" stroke="#c9c5bc"/><text x="331.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="298" y="78" width="66" height="22" rx="3" fill="#fdecea" stroke="#c9c5bc"/><text x="331.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">1</text><rect x="298" y="102" width="66" height="22" rx="3" fill="#fdecea" stroke="#c9c5bc"/><text x="331.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">2</text><text x="300" y="132" font-size="9" fill="#4a4a6a"></text><text x="401.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 5</text><text x="401.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="368" y="54" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="401.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">5</text><rect x="368" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="401.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="368" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="401.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">1</text><text x="370" y="132" font-size="9" fill="#4a4a6a"></text><text x="471.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 3</text><text x="471.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="438" y="54" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="471.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="438" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="471.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">5</text><rect x="438" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="471.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">0</text><text x="440" y="132" font-size="9" fill="#4a4a6a"></text><text x="541.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 0</text><text x="541.0" y="148" text-anchor="middle" font-size="10" fill="#27ae60">命中</text><rect x="508" y="54" width="66" height="22" rx="3" fill="#fdecea" stroke="#c9c5bc"/><text x="541.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="508" y="78" width="66" height="22" rx="3" fill="#fdecea" stroke="#c9c5bc"/><text x="541.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">3</text><rect x="508" y="102" width="66" height="22" rx="3" fill="#fdecea" stroke="#c9c5bc"/><text x="541.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">5</text><text x="510" y="132" font-size="9" fill="#4a4a6a"></text><text x="611.0" y="42" text-anchor="middle" font-size="12" font-weight="bold">访问 2</text><text x="611.0" y="148" text-anchor="middle" font-size="10" fill="#c0392b">缺页</text><rect x="578" y="54" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="611.0" y="70" text-anchor="middle" font-size="12" font-weight="bold">2</text><rect x="578" y="78" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="611.0" y="94" text-anchor="middle" font-size="12" font-weight="bold">0</text><rect x="578" y="102" width="66" height="22" rx="3" fill="#e8f0fa" stroke="#c9c5bc"/><text x="611.0" y="118" text-anchor="middle" font-size="12" font-weight="bold">3</text><text x="580" y="132" font-size="9" fill="#4a4a6a"></text></svg><p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-6 LRU 页号栈：6 次缺页（第 4、7 次访问页 0 命中）</p></div></div>
+            <div class="warn"><strong>最容易扣分的地方：</strong>LRU 遇到「命中」时<strong>必须调整栈序</strong>（把命中的页搬到栈顶），否则后面淘汰的页就错了；FIFO 遇到命中则栈序完全不动。另外本题「页号栈」的约定是<strong>栈顶最近使用、栈底最先淘汰</strong>，与官方答案表一致。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真题 3 -->
+      <div class="example-box">
+        <span class="ex-tag">2020-2021 A 卷 第四题（12 分）</span>
+        <p><strong>题目：</strong>某段页式存储管理系统的虚地址长度为 26 位，其中 25~24 位这 2 位表示段类型：<code>00</code> 代码段、<code>01</code> 数据段、<code>10</code> 栈段、<code>11</code> 非法；主存块和页面大小均为 1KB。现有一进程 P，代码段分别占用 4 个主存块 <code>0xA、0x8、0x5、0xF</code>，数据段占用 3 个主存块 <code>0xB、0x7、0xD</code>，栈段占用 2 个主存块 <code>0x1、0x6</code>。回答：<br>
+        (1) 该系统中进程的实际虚拟地址空间最大是多少？（3 分）<br>
+        (2) 画出进程 P 主存中段表、页表结构，其中段表包含段的起始虚拟地址、页表指针。（5 分）<br>
+        (3) 计算逻辑地址 <code>0x10006AD</code> 的物理地址，给出计算过程。（4 分）</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">(1) 由段类型位数算最大虚拟地址空间</span>
+<pre>26 位虚地址 = 2 位段类型(25~24) + 24 位段内地址(23~0)
+每一段的大小 = 2^24 = 16MB
+有效段类型 = 00 代码、01 数据、10 栈，共 3 段（11 非法不用）
+最大虚拟地址空间 = 3 × 2^24 = 3 × 16MB = 48MB</pre>
+              <div class="key">(1) <strong>48MB</strong>。</div></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(2) 段表 + 各级页表</span>
+              <p>段类型编码占高 2 位（25~24 位），低 24 位是段内地址，所以三种有效段的起始虚拟地址 = 段类型编码后面补 24 个 0：代码段 <code>0x0000000</code>、数据段 <code>0x1000000</code>、栈段 <code>0x2000000</code>。</p>
+<pre>段表（每进程 1 张）
+段类型 | 段名   | 起始虚拟地址 | 页表指针
+00     | 代码段 | 0x0000000   | → 代码段页表（4 项）
+01     | 数据段 | 0x1000000   | → 数据段页表（3 项）
+10     | 栈段   | 0x2000000   | → 栈段页表（2 项）
+11     | 非法   | —           | —（越界中断）
+
+代码段页表：页0→0xA  页1→0x8  页2→0x5  页3→0xF
+数据段页表：页0→0xB  页1→0x7  页2→0xD
+栈段页表：  页0→0x1  页1→0x6</pre>
+              <svg viewBox="0 0 680 300" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar06s" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+  <text x="10" y="22" font-size="12" font-weight="bold" fill="#2d5a8e">虚地址 26 位 = 段类型 2 位(25~24) + 段内地址 24 位(23~0)</text>
+  <rect x="10" y="32" width="90" height="26" fill="#fdecea" stroke="#c0392b"/><text x="55" y="50" text-anchor="middle" font-size="11">段类型 2 位</text>
+  <rect x="100" y="32" width="150" height="26" fill="#e8f0fa" stroke="#2d5a8e"/><text x="175" y="50" text-anchor="middle" font-size="11">段内页号 14 位</text>
+  <rect x="250" y="32" width="130" height="26" fill="#eafaf1" stroke="#27ae60"/><text x="315" y="50" text-anchor="middle" font-size="11">页内偏移 10 位(1KB)</text>
+  <rect x="400" y="32" width="270" height="26" fill="#f0ede6" stroke="#4a4a6a"/><text x="535" y="50" text-anchor="middle" font-size="11">例 0x10006AD → 01 / 页1 / 0x2AD</text>
+
+  <text x="10" y="88" font-size="12" font-weight="bold" fill="#2d5a8e">段表（每进程 1 张）</text>
+  <rect x="10" y="96" width="76" height="26" fill="#e8f0fa" stroke="#2d5a8e"/><text x="48" y="114" text-anchor="middle" font-size="11">段类型</text>
+  <rect x="86" y="96" width="116" height="26" fill="#e8f0fa" stroke="#2d5a8e"/><text x="144" y="114" text-anchor="middle" font-size="11">起始虚地址</text>
+  <rect x="202" y="96" width="106" height="26" fill="#e8f0fa" stroke="#2d5a8e"/><text x="255" y="114" text-anchor="middle" font-size="11">页表指针</text>
+  <g font-size="11">
+    <rect x="10" y="122" width="76" height="26" fill="#fff" stroke="#c9c5bc"/><text x="48" y="140" text-anchor="middle">00 代码</text>
+    <rect x="86" y="122" width="116" height="26" fill="#fff" stroke="#c9c5bc"/><text x="144" y="140" text-anchor="middle">0x0000000</text>
+    <rect x="202" y="122" width="106" height="26" fill="#fff" stroke="#c9c5bc"/><text x="255" y="140" text-anchor="middle">→ 代码段页表</text>
+    <rect x="10" y="148" width="76" height="26" fill="#eafaf1" stroke="#27ae60"/><text x="48" y="166" text-anchor="middle" font-weight="bold">01 数据</text>
+    <rect x="86" y="148" width="116" height="26" fill="#eafaf1" stroke="#27ae60"/><text x="144" y="166" text-anchor="middle" font-weight="bold">0x1000000</text>
+    <rect x="202" y="148" width="106" height="26" fill="#eafaf1" stroke="#27ae60"/><text x="255" y="166" text-anchor="middle" font-weight="bold">→ 数据段页表</text>
+    <rect x="10" y="174" width="76" height="26" fill="#fff" stroke="#c9c5bc"/><text x="48" y="192" text-anchor="middle">10 栈</text>
+    <rect x="86" y="174" width="116" height="26" fill="#fff" stroke="#c9c5bc"/><text x="144" y="192" text-anchor="middle">0x2000000</text>
+    <rect x="202" y="174" width="106" height="26" fill="#fff" stroke="#c9c5bc"/><text x="255" y="192" text-anchor="middle">→ 栈段页表</text>
+    <rect x="10" y="200" width="298" height="24" fill="#fdecea" stroke="#c0392b"/><text x="159" y="217" text-anchor="middle" fill="#c0392b">11 非法 → 越界中断</text>
+  </g>
+
+  <g font-size="11">
+    <rect x="340" y="96" width="104" height="26" fill="#e8f0fa" stroke="#2d5a8e"/><text x="392" y="114" text-anchor="middle">代码段页表</text>
+    <rect x="444" y="96" width="226" height="26" fill="#f0ede6" stroke="#c9c5bc"/><text x="557" y="114" text-anchor="middle">0→0xA  1→0x8  2→0x5  3→0xF</text>
+    <rect x="340" y="148" width="104" height="26" fill="#eafaf1" stroke="#27ae60"/><text x="392" y="166" text-anchor="middle" font-weight="bold">数据段页表</text>
+    <rect x="444" y="148" width="226" height="26" fill="#eafaf1" stroke="#27ae60"/><text x="557" y="166" text-anchor="middle" font-weight="bold">0→0xB  1→0x7  2→0xD</text>
+    <rect x="340" y="174" width="104" height="26" fill="#fef5e7" stroke="#e67e22"/><text x="392" y="192" text-anchor="middle">栈段页表</text>
+    <rect x="444" y="174" width="226" height="26" fill="#f0ede6" stroke="#c9c5bc"/><text x="557" y="192" text-anchor="middle">0→0x1  1→0x6</text>
+  </g>
+  <line x1="308" y1="161" x2="338" y2="161" stroke="#27ae60" stroke-width="1.6" marker-end="url(#ar06s)"/>
+  <rect x="10" y="240" width="660" height="46" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+  <text x="24" y="260" font-size="12" fill="#27ae60" font-weight="bold">0x10006AD 查表链：</text>
+  <text x="24" y="278" font-size="11">高2位 01 → 数据段 → 页号 1 → 块号 0x7 → 物理地址 = 0x7×0x400 + 0x2AD = 0x1EAD</text>
+</svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-7 2020-2021 A 卷第四题：段表、页表结构与 0x10006AD 地址变换</p>
+              <div class="tip"><strong>查表链条：</strong>段类型（高 2 位）→ 段表得页表指针 → 段内页号查该段页表得主存块号 → 拼上页内偏移得物理地址。<code>11</code> 是非法段类型，直接触发越界中断。</div></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">(3) 0x10006AD 的地址变换</span>
+<pre>0x10006AD 的二进制高 2 位（25~24 位）= 01 → 数据段
+段内地址 = 0x006AD（低 24 位）
+页面大小 1KB = 0x400 = 2^10 → 页内偏移占低 10 位（0~9 位）
+页号 P    = 0x6AD >> 10 = 0x1      （即 1 号页）
+页内偏移 W = 0x6AD &amp; 0x3FF = 0x2AD
+查数据段页表：页 1 → 主存块号 0x7
+物理地址 = 0x7 × 0x400 + 0x2AD = 0x1C00 + 0x2AD = 0x1EAD</pre>
+              <div class="key">(3) 物理地址 <strong>0x1EAD</strong>（与官方答案一致）。</div></div></div>
+            <div class="warn"><strong>踩分点：</strong>(1) 3×2²⁴=48MB 得 3 分；(2) 段表含「起始虚拟地址 + 页表指针」，三段页表块号一一对应得 5 分；(3) 先判段类型（01 数据段）、再拆页号 1 与偏移 0x2AD、查得块号 0x7、拼出 0x1EAD 得 4 分。别把 25~24 位当成页号的一部分。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真题 4 -->
+      <div class="example-box">
+        <span class="ex-tag">2019-2020 A 卷 第六题（12 分）</span>
+        <p><strong>题目：</strong>某请求分页系统使用全局的<strong>存贮分块表</strong>登记内存块分配状态信息，采用<strong>近似 LRU 置换算法（先移动替换指针）</strong>置换页面，页面大小为 1KB。进程 P 有 6 个页面，操作系统分配给进程 P 的内存块数为 4。T0 时刻进程 P 的页面占用内存块情况以及基于存贮分块表构建的淘汰次序链如下图所示，回答：<br>
+        (1) 画出进程 P 此时刻的页表。（2 分）<br>
+        (2) 进程 P 访问虚地址 4362，计算对应的物理地址，给出计算过程。（2 分）<br>
+        (3) 填写访问虚地址 4362 之后的存贮分块表信息。（4 分）<br>
+        (4) 访问完 4362 后，接着访问虚地址 3565，是否会发生页面置换？若需要置换，给出被置换的页面并说明理由。（4 分）</p>
+        <table>
+          <tr><th>块号</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>P 替换指针</th></tr>
+          <tr><td>页号</td><td></td><td></td><td><strong>4</strong></td><td></td><td><strong>2</strong></td><td></td><td><strong>1</strong></td><td><strong>0</strong></td><td></td><td></td><td rowspan="3" style="vertical-align:middle;text-align:center">→ 块 4</td></tr>
+          <tr><td>引用位</td><td></td><td></td><td><strong>0</strong></td><td></td><td><strong>1</strong></td><td></td><td><strong>1</strong></td><td><strong>0</strong></td><td></td><td></td></tr>
+          <tr><td>指针</td><td></td><td></td><td><strong>4</strong></td><td></td><td><strong>6</strong></td><td></td><td><strong>7</strong></td><td><strong>2</strong></td><td></td><td></td></tr>
+        </table>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">(1) 从分块表反推进程 P 的页表</span>
+              <p>分块表中属于 P 的 4 个块：块 2 存页 4、块 4 存页 2、块 6 存页 1、块 7 存页 0。反过来就是页表：</p>
+<pre>页号 | 0  | 1  | 2  | 3  | 4  | 5
+块号 | 7  | 6  | 4  | —  | 2  | —</pre>
+              <p>淘汰次序链（按各块的「指针」字段串起来）：<code>块 2 → 块 4 → 块 6 → 块 7 → 块 2</code>，替换指针当前指向<strong>块 4</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(2) 访问虚地址 4362：命中页 4</span>
+<pre>4362 = 4 × 1024 + 266  →  页号 4，页内偏移 266
+查页表：页 4 在块 2
+物理地址 = 2 × 1024 + 266 = 2048 + 266 = 2314</pre>
+              <div class="key">(2) 物理地址 <strong>2314</strong>。</div></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">(3) 访问后的存贮分块表：把块 2 的引用位置 1</span>
+              <p>页 4 命中，不换页，所以<strong>只把块 2 的引用位由 0 改成 1</strong>，其余各项（页号、指针、P 替换指针 = 4）都不变：</p>
+<pre>块号   2   4   6   7
+页号   4   2   1   0
+引用位 1   1   1   0      ← 仅块 2 从 0 变为 1
+指针   4   6   7   2
+P 替换指针 → 4</pre></div></div>
+            <div class="sol-step"><span class="step-num">4</span><div class="step-content"><span class="kp">(4) 访问 3565：页 3 缺页，置换块 7（0 号页）</span>
+<pre>3565 = 3 × 1024 + 493  →  页号 3，页内偏移 493
+查页表：页 3 无对应物理块；且进程 P 的 4 个块已全部分配满 → 必须置换</pre>
+              <p>沿淘汰链检查各块引用位（近似 LRU：找引用位为 0 的页淘汰；本题「先移动替换指针」后扫描，此时链上只有一块引用位为 0）：</p>
+<pre>块 2（页 4）引用位 = 1  ← 刚被 4362 访问置 1
+块 4（页 2）引用位 = 1
+块 6（页 1）引用位 = 1
+块 7（页 0）引用位 = 0  ← 唯一为 0，淘汰！</pre>
+              <div class="key">(4) <strong>会发生页面置换</strong>；被置换的是<strong>第 7 号物理块中的 0 号页面</strong>，因为此时只有它的引用位是 0（最近未被访问）。顺带：页 3 装入块 7 后，物理地址 = 7×1024 + 493 = 7661。</div></div></div>
+            <div class="sol-step"><span class="step-num">5</span><div class="step-content"><span class="kp">淘汰次序链画出来（含访问 4362 后的变化）</span>
+              <svg viewBox="0 0 680 200" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar06c" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+  <text x="10" y="24" font-size="12" font-weight="bold" fill="#2d5a8e">由分块表「指针」字段串成的淘汰次序链（近似 LRU 扫描顺序）</text>
+  <g font-size="11" text-anchor="middle">
+    <rect x="30" y="52" width="130" height="72" rx="6" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/><text x="95" y="72">块 2（页 4）</text><text x="95" y="92">引用位 0 → 1</text><text x="95" y="112" fill="#4a4a6a">指针 = 4</text>
+    <rect x="195" y="52" width="130" height="72" rx="6" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/><text x="260" y="72">块 4（页 2）</text><text x="260" y="92">引用位 1</text><text x="260" y="112" fill="#4a4a6a">指针 = 6</text>
+    <rect x="360" y="52" width="130" height="72" rx="6" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/><text x="425" y="72">块 6（页 1）</text><text x="425" y="92">引用位 1</text><text x="425" y="112" fill="#4a4a6a">指针 = 7</text>
+    <rect x="525" y="52" width="130" height="72" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="2"/><text x="590" y="72" fill="#c0392b" font-weight="bold">块 7（页 0）</text><text x="590" y="92" fill="#c0392b" font-weight="bold">引用位 0</text><text x="590" y="112" fill="#4a4a6a">指针 = 2</text>
+  </g>
+  <g stroke="#2d5a8e" stroke-width="1.6" fill="none" marker-end="url(#ar06c)">
+    <line x1="160" y1="88" x2="193" y2="88"/><line x1="325" y1="88" x2="358" y2="88"/>
+    <line x1="490" y1="88" x2="523" y2="88"/>
+    <path d="M590,124 L590,152 L95,152 L95,126"/>
+  </g>
+  <text x="260" y="168" font-size="11" fill="#2d5a8e">块 7 的指针 2 回到块 2，构成环</text>
+  <text x="260" y="190" font-size="12" fill="#c0392b" font-weight="bold">P 替换指针 → 块 4；访问 4362 后仅块 2 引用位变 1；访问 3565 时淘汰唯一引用位为 0 的块 7</text>
+</svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-8 2019-2020 A 卷第六题：淘汰次序链与近似 LRU 置换判定</p></div></div>
+            <div class="warn"><strong>踩分点：</strong>(1) 页表 0→7、1→6、2→4、4→2（3 与 5 为空）得 2 分；(2) 拆出页 4、偏移 266 与 2314 得 2 分；(3) 只改块 2 引用位为 1、替换指针不动得 4 分；(4) 判明 3565 是页 3 缺页 + 4 块已满 + 只有块 7 引用位为 0 得 4 分。<strong>最容易错：</strong>忘记 4362 命中后要把块 2 引用位从 0 置 1，从而误判淘汰块 2。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="seg">
+      <h2>7.6 段式与段页式（了解）</h2>
+      <table>
+        <tr><th></th><th>页式</th><th>段式</th></tr>
+        <tr><td>地址</td><td>一维（页号 + 偏移）</td><td>二维（段号 + 段内偏移）</td></tr>
+        <tr><td>怎么分</td><td>物理切分，大小固定</td><td>按逻辑分（代码段、数据段…），长度可变</td></tr>
+        <tr><td>越界</td><td>页内偏移溢出自动进位</td><td>段内偏移超长 → 越界中断</td></tr>
+      </table>
+      <div class="key"><strong>段页式：</strong>先分段，每段再分页。地址 = 段号 + 页号 + 偏移。查表：段表（每进程 1 张）→ 页表（每段 1 张）→ 物理地址。</div>
+    </section>
+
+    <section class="chapter" id="examples">
+      <h2>7.7 真题精讲（5 道）</h2>
+
+      <div class="example-box">
+        <span class="ex-tag">2026 二-3（8 分）</span>
+        <p><strong>题目：</strong>内存 512KB，动态分区；空闲区 1（起始 20，60KB）、2（150，30KB）、3（260，40KB）。A 要 38KB，B 要 48KB。分别用首次适应和最佳适应分配，画空闲区队列。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">首次适应</span>
+<pre>A(38)：从低地址找 → 空闲区1(60) 够 → 剩 22KB（起始 20+38=58）
+B(48)：22、30、40 都不够 → 分不了
+队列：22KB@58 → 30KB@150 → 40KB@260</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">最佳适应</span>
+<pre>A(38)：够用的有 60、40 → 选最小的 40（空闲区3）→ 剩 2KB（起始 298）
+B(48)：够用的只有 60 → 剩 12KB（起始 20+48=68）
+队列（按地址）：12KB@68 → 30KB@150 → 2KB@298</pre></div></div>
+            <svg viewBox="0 0 680 170" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar06q" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+  <text x="10" y="22" font-size="12" font-weight="bold" fill="#2d5a8e">首次适应</text>
+  <text x="30" y="54" font-size="11">Head →</text>
+  <rect x="96" y="34" width="136" height="28" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="164" y="53" text-anchor="middle" font-size="11">22KB @58</text>
+  <line x1="232" y1="48" x2="262" y2="48" stroke="#2d5a8e" marker-end="url(#ar06q)"/>
+  <rect x="266" y="34" width="136" height="28" rx="4" fill="#eafaf1" stroke="#27ae60"/><text x="334" y="53" text-anchor="middle" font-size="11">30KB @150</text>
+  <line x1="402" y1="48" x2="432" y2="48" stroke="#2d5a8e" marker-end="url(#ar06q)"/>
+  <rect x="436" y="34" width="136" height="28" rx="4" fill="#fef5e7" stroke="#e67e22"/><text x="504" y="53" text-anchor="middle" font-size="11">40KB @260</text>
+  <line x1="572" y1="48" x2="600" y2="48" stroke="#2d5a8e" marker-end="url(#ar06q)"/><text x="606" y="53" font-size="11">NULL</text>
+  <text x="10" y="106" font-size="12" font-weight="bold" fill="#2d5a8e">最佳适应</text>
+  <text x="30" y="138" font-size="11">Head →</text>
+  <rect x="96" y="118" width="136" height="28" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="164" y="137" text-anchor="middle" font-size="11">12KB @68</text>
+  <line x1="232" y1="132" x2="262" y2="132" stroke="#2d5a8e" marker-end="url(#ar06q)"/>
+  <rect x="266" y="118" width="136" height="28" rx="4" fill="#eafaf1" stroke="#27ae60"/><text x="334" y="137" text-anchor="middle" font-size="11">30KB @150</text>
+  <line x1="402" y1="132" x2="432" y2="132" stroke="#2d5a8e" marker-end="url(#ar06q)"/>
+  <rect x="436" y="118" width="136" height="28" rx="4" fill="#fef5e7" stroke="#e67e22"/><text x="504" y="137" text-anchor="middle" font-size="11">2KB @298</text>
+  <line x1="572" y1="132" x2="600" y2="132" stroke="#2d5a8e" marker-end="url(#ar06q)"/><text x="606" y="137" font-size="11">NULL</text>
+</svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-9 2026 二-3 分配后的空闲区队列</p>
+            <div class="key">答案：首次适应 → 22@58、30@150、40@260（B 分不了）；最佳适应 → 12@68、30@150、2@298。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2026 第五题（14 分）</span>
+        <p><strong>题目：</strong>页面 4KB，访存 100ns，缺页处理 10<sup>8</sup> ns，内存块 2 个，LRU。页表：页 0→块 25H（中断位 0）、页 1→无（中断位 1）、页 2→块 1AH（中断位 0）。访问 2362H、1565H：(1) 物理地址？(2) 访问时间？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">2362H</span>
+              <p>4KB 页 → 低 12 位（十六进制 3 位）是偏移。2362H → 页号 2、偏移 362H → 块 1AH → 物理地址 <strong>1A362H</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">1565H（缺页）</span>
+              <p>页号 1、偏移 565H → 中断位 1，缺页。内存只有 2 块（页 0、页 2），满了 → LRU：刚访问过页 2，页 0 最久没用 → 淘汰页 0（块 25H）→ 页 1 放进块 25H → 物理地址 <strong>25565H</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">访问时间</span>
+              <p>2362H：查页表 100ns + 读数据 100ns = 200ns。<br>
+              1565H：缺页处理 10<sup>8</sup> ns + 重新执行（查页表 100 + 读数据 100）= 10<sup>8</sup> + 200ns。<br>
+              总 = <strong>10<sup>8</sup> + 400 ns</strong>。</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2025 第 4 题</span>
+        <p><strong>题目：</strong>空闲分区 15、5、25、56KB，依次分配 5、15、35KB 后只剩 25KB 和 21KB。判断是哪种算法，画队列。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>逐个试：<br>
+            <strong>首次适应</strong>：5→15 剩 10；15→25 剩 10；35→56 剩 21 → 剩 10、5、10、21（四个）✗<br>
+            <strong>最坏适应</strong>：5→56 剩 51；15→51 剩 36；35→36 剩 1 → 剩 15、5、25、1 ✗<br>
+            <strong>最佳适应</strong>：5→5 用完；15→15 用完；35→56 剩 21 → 剩 25、21 ✓<br>
+            队列：<code>Head → [25KB] → [21KB] → NULL</code></p>
+            <svg viewBox="0 0 680 112" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar06q2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+  <text x="10" y="24" font-size="12" font-weight="bold" fill="#2d5a8e">最佳适应分配过程：5→5 用完、15→15 用完、35→56 剩 21</text>
+  <text x="30" y="76" font-size="11">Head →</text>
+  <rect x="96" y="56" width="150" height="30" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="171" y="76" text-anchor="middle" font-size="12">25KB</text>
+  <line x1="246" y1="71" x2="276" y2="71" stroke="#2d5a8e" marker-end="url(#ar06q2)"/>
+  <rect x="280" y="56" width="150" height="30" rx="4" fill="#eafaf1" stroke="#27ae60"/><text x="355" y="76" text-anchor="middle" font-size="12">21KB</text>
+  <line x1="430" y1="71" x2="460" y2="71" stroke="#2d5a8e" marker-end="url(#ar06q2)"/>
+  <text x="466" y="76" font-size="11">NULL</text>
+</svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 7-10 2025 第 4 题最佳适应分配后的空闲区队列</p> 
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2025 第 5 题</span>
+        <p><strong>题目：</strong>虚地址 / 物理地址 20 位，页表项 2B。单页 2KB 和 1KB 时，最少几级页表？每级几位？几次访存？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">2KB 页</span>
+<pre>偏移 = log2(2KB) = 11 位 → 虚页号 = 20−11 = 9 位
+一张页表能装 2KB/2B = 2^10 项 → 单级能映射 10 位
+9 ≤ 10 → 1 级，9 位；访存 = 1+1 = 2 次</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">1KB 页</span>
+<pre>偏移 = 10 位 → 虚页号 = 10 位
+一张页表能装 1KB/2B = 2^9 项 → 单级 9 位
+10 > 9 → 2 级：一级 1 位 + 二级 9 位；访存 = 2+1 = 3 次</pre></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2022 第五题（10 分）</span>
+        <p><strong>题目：</strong>访问序列 0,1,4,2,0,2,6,5,1,2,3,2,1,2,6,2,1,3,6,2，3 个页框。FIFO 和 LRU 各缺页几次？列出淘汰的页。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">FIFO</span>
+<pre>0[0] 1[0,1] 4[0,1,4] 2→淘汰0[1,4,2] 0→淘汰1[4,2,0] 2命中
+6→淘汰4[2,0,6] 5→淘汰2[0,6,5] 1→淘汰0[6,5,1] 2→淘汰6[5,1,2]
+3→淘汰5[1,2,3] 2命中 1命中 2命中
+6→淘汰1[2,3,6] 2命中 1→淘汰2[3,6,1] 3命中 6命中
+2→淘汰3[6,1,2]
+缺页 13 次；淘汰：0,1,4,2,0,6,5,1,2,3</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">LRU</span>
+<pre>0[0] 1[1,0] 4[4,1,0] 2→淘汰0[2,4,1] 0→淘汰1[0,2,4] 2命中[2,0,4]
+6→淘汰4[6,2,0] 5→淘汰0[5,6,2] 1→淘汰2[1,5,6] 2→淘汰6[2,1,5]
+3→淘汰5[3,2,1] 2命中 1命中 2命中
+6→淘汰3[6,2,1] 2命中 1命中
+3→淘汰6[3,1,2] 6→淘汰2[6,3,1] 2→淘汰1[2,6,3]
+缺页 14 次；淘汰：0,1,4,0,2,6,5,3,6,2,1</pre></div></div>
+            <div class="key">答案：FIFO 缺页 13 次，LRU 缺页 14 次（按题面序列逐步算）。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="chapter" id="warn">
+      <h2>7.8 易错点</h2>
+      <div class="warn"><strong>1.</strong> 最佳适应 = 最小够用；最坏适应 = 最大；首次适应 = 地址最低够用。</div>
+      <div class="warn"><strong>2.</strong> 单级能映射的位数 = log₂(页大小 ÷ 页表项大小)，不是 log₂(页大小)。</div>
+      <div class="warn"><strong>3.</strong> 十六进制地址：4KB 页 → 低 3 位十六进制是页内偏移。</div>
+      <div class="warn"><strong>4.</strong> LRU 每次访问都要更新「最近用过」；FIFO 命中不改变顺序。</div>
+      <div class="warn"><strong>5.</strong> 缺页后要重新执行那条指令 → 访问时间要再算一次「查页表 + 读数据」。</div>
+    </section>
+
+    <section class="chapter" id="summary">
+      <h2>7.9 本章小结（一页背完）</h2>
+      <div class="key">
+        <ul style="margin:0 0 0 18px">
+          <li>主存共享：不等分区（分区/段式）、相等分页（页式）、结合（段页式）</li>
+          <li>地址映射：静态（装入时）/ 动态（执行时硬件）</li>
+          <li>分区分配：首次（地址最低）/ 最佳（最小够用）/ 最坏（最大）；回收合并邻接空闲区；碎片 → 拼接</li>
+          <li>页式：虚地址 = 页号 + 页内位移；物理地址 = 块号 × 页面大小 + 位移；快表加速</li>
+          <li>多级页表：级数 = ceil(虚页号位数 ÷ log₂(页大小/页表项大小))；访存 = 级数 + 1</li>
+          <li>请求分页：中断位 1 = 缺页 → 缺页中断 → 有空闲块直接调入，否则置换 → 重新执行</li>
+          <li>置换：OPT（最优不可实现）/ FIFO（Belady 异常）/ LRU（最久未用）/ CLOCK（近似）</li>
+          <li>段式：二维地址、段长可变、越界中断；段页式：段号+页号+位移，两次查表</li>
+        </ul>
+      </div>
+    </section>
+
+  
+<div class="pager"><a href="05_第6章_处理机调度.html">← 上一篇：05 第6章 处理机调度</a><a href="07_第8章_设备管理.html">下一篇：07 第8章 设备管理 →</a></div>
+</main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>考前速通：必背与易错 · 操作系统原理</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:18px 0 8px;font-size:17px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>🚀 考前速通：必背与易错 · 操作系统原理</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+<details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html" class="cur">🚀 11 考前速通</a>
+</details>
+
+    <a href="#strategy">考试概况与策略</a>
+    <a href="#must">必背 20 条</a>
+    <a href="#mistakes">易错 15 条</a>
+    <a href="#last">最后 1 小时</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="strategy">
+      <h2>📋 考试概况与策略</h2>
+      <div class="key">
+        150 分钟，闭卷，100 分。2026 卷 7 道大题：简答 8 + 基础算法 20 + 进程调度 12 + PV 10 + 请求分页 14 + 文件系统 16 + PV 找错 14。
+      </div>
+      <div class="routine">
+        <p><strong>答题顺序（建议）：</strong></p>
+        <ol>
+          <li>先扫全卷（5 分钟）：标出会做的题</li>
+          <li>先拿稳分：简答 → 银行家 → 磁盘调度 → 动态分区（套路固定、算得快）</li>
+          <li>再啃大头：PV → 请求分页 → 文件系统 → 进程调度</li>
+          <li>最后检查（10 分钟）：单位、地址位数、优先级方向、信号量初值</li>
+        </ol>
+      </div>
+      <div class="tip">时间参考：简答 15 分钟；每道计算题 15~20 分钟；PV 题 20 分钟；留 10 分钟检查。不会的题把能写的步骤写满，拿过程分。</div>
+    </section>
+
+    <section class="chapter" id="must">
+      <h2>📐 必背 20 条（考前 1 小时看这个）</h2>
+      <div class="key">1. OS 四大特征：并发、共享、虚拟、不确定</div>
+      <div class="key">2. 多道程序设计：内存放多道穿插跑；宏观并行、微观串行；物质基础 = 足够大主存；辅助技术 = 通道（DMA）+ 中断</div>
+      <div class="key">3. 并发 vs 并行：并发 = 同一时间间隔内交替；并行 = 同一时刻同时</div>
+      <div class="key">4. 特权指令：I/O、改 MSR、禁止中断、引导系统、修改处理器模式（比较指令不是）</div>
+      <div class="key">5. 中断三分类：异常（同步、返回原指令）/ 系统调用（主动、返回下一条）/ 外部中断（异步、返回下一条）</div>
+      <div class="key">6. 中断响应：硬件进入（切态）→ 软件处理（保护现场、处理、返回指令）→ 硬件返回（恢复现场、切回）</div>
+      <div class="key">7. 系统调用：陷入指令（int/ecall）+ 系统调用号查表；普通函数不切特权级</div>
+      <div class="key">8. 静态 vs 动态链接：静态 = 嵌入 .a、体积大、无依赖；动态 = 运行时加载 .so、省空间、依赖库</div>
+      <div class="key">9. 进程三态：就绪→运行（调度）；运行→就绪（时间片到）；运行→等待（I/O）；等待→就绪（事件完成）；就绪→等待不发生</div>
+      <div class="key">10. PCB = 进程存在的唯一标志（标识符、状态、队列指针、优先级、CPU 现场保护区…）</div>
+      <div class="key">11. 信号灯：P 减 1，&lt;0 阻塞；V 加 1，≤0 唤醒；初值不能为负</div>
+      <div class="key">12. 生产者-消费者：sa=0（满）、sb=n（空）、mutex=1；先 P(sb) 再 P(mutex)</div>
+      <div class="key">13. 读者-写者：readcount=0、x=1、wsem=1；第一个读者 P(wsem)，最后一个 V(wsem)</div>
+      <div class="key">14. 死锁四条件：互斥、不剥夺、部分分配、环路；预防（破坏条件）vs 避免（银行家）</div>
+      <div class="key">15. 银行家：Need = Max − Allocation；Available = 总量 − ΣAllocation；Need ≤ Work → Work += Allocation</div>
+      <div class="key">16. 周转 = 完成 − 提交；带权周转 = 周转 ÷ 运行时间；非抢占 vs 抢占；优先数看清越大越高还是越小越高</div>
+      <div class="key">17. 分区分配：首次（地址最低）/ 最佳（最小够用）/ 最坏（最大）；物理地址 = 块号 × 页大小 + 偏移</div>
+      <div class="key">18. 多级页表：单级位数 = log₂(页大小 ÷ 页表项大小)；级数 = ceil(虚页号位数 ÷ 单级位数)；访存 = 级数 + 1</div>
+      <div class="key">19. 请求分页：中断位 1 = 缺页 → 缺页中断 → 有空块调入 / 无空块置换 → 重新执行指令；置换：OPT/FIFO/LRU</div>
+      <div class="key">20. SPOOLing（独占变共享）/ 磁盘调度（FCFS/SSTF/电梯，总移动 = Σ|差|）/ 多级索引（n = 块/地址项；最大 = (直接 + n + n² + n³) × 块大小）/ 硬链接 vs 软链接</div>
+    </section>
+
+    <section class="chapter" id="mistakes">
+      <h2>⚠️ 易错 15 条</h2>
+      <div class="warn"><strong>1.</strong> 多道辅助技术 = 通道（或 DMA）+ 中断，别只写中断。</div>
+      <div class="warn"><strong>2.</strong> 多道批处理是不可抢占；分时才是抢占。</div>
+      <div class="warn"><strong>3.</strong> 异常返回原指令；系统调用 / 外部中断返回下一条。</div>
+      <div class="warn"><strong>4.</strong> 生产者-消费者：先 P(空位) 再 P(mutex)，反了会死锁。</div>
+      <div class="warn"><strong>5.</strong> 信号灯初值不能为负；互斥 1，同步 0。</div>
+      <div class="warn"><strong>6.</strong> 银行家：Available 减的是已分配总和；进程完成后 Work 加全部 Allocation。</div>
+      <div class="warn"><strong>7.</strong> 「试分配后不安全」= 拒绝、等待，不是死锁。</div>
+      <div class="warn"><strong>8.</strong> 优先数题看清「越大越高」还是「越小越高」；抢占时被抢进程的剩余时间要接着算。</div>
+      <div class="warn"><strong>9.</strong> 带权周转 = 周转 ÷ 运行时间，不是 ÷ 等待时间。</div>
+      <div class="warn"><strong>10.</strong> 最佳适应 = 最小够用；最坏适应 = 最大；首次适应 = 地址最低够用。</div>
+      <div class="warn"><strong>11.</strong> 多级页表单级位数 = log₂(页大小 ÷ 页表项大小)，不是 log₂(页大小)。</div>
+      <div class="warn"><strong>12.</strong> 4KB 页的十六进制地址：低 3 位是偏移。</div>
+      <div class="warn"><strong>13.</strong> LRU 每次访问更新「最近用过」；FIFO 命中不改顺序。</div>
+      <div class="warn"><strong>14.</strong> 缺页后重新执行指令 → 时间再算一次「查页表 + 读数据」。</div>
+      <div class="warn"><strong>15.</strong> 电梯方向看「当前 vs 上次」；SPOOLing 是独占变共享。</div>
+    </section>
+
+    <section class="chapter" id="last">
+      <h2>⏱️ 最后 1 小时速查</h2>
+      <div class="key">
+        <p><strong>PV 三查：</strong>每个 P 有对应 V？有没有持锁等待（死锁）？信号灯含义和初值写了吗？</p>
+        <p><strong>银行家三步：</strong>算 Available → 算 Need → 找 Need ≤ Work 的进程，Work += Allocation。</p>
+        <p><strong>分区分配：</strong>写清「从哪块扣、剩多少、起始地址」；队列按地址画。</p>
+        <p><strong>页表：</strong>页大小 → 偏移位数；虚页号 = 总位数 − 偏移；级数 = ceil(虚页号 ÷ 单级位数)。</p>
+        <p><strong>文件系统：</strong>n = 块 ÷ 地址项；直接 + n + n²；打开文件按目录级数数块。</p>
+        <p style="margin-bottom:0"><strong>磁盘：</strong>先定方向（当前 − 上次），再排顺序，再逐段求和。</p>
+      </div>
+      <div class="tip"><strong>心态：</strong>8 大题型套路都背过了，按顺序做，会的全拿分，不会的写步骤。加油！</div>
+    </section>
+
+  
+<div class="pager"><a href="10_真题精讲_2025与2026.html">← 上一篇：10 真题精讲（2026 + 2025）</a><span class="ph">.</span></div>
+</main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>

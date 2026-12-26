@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>操作系统原理 · 总复习规划与题型预测</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:20px 0 8px;font-size:17px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>🧭 操作系统原理 · 总复习规划与题型预测</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+    <details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html" class="cur">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html">🚀 11 考前速通</a>
+</details>
+    <a href="#basis">这份规划的依据</a>
+    <a href="#structure">考试结构</a>
+    <a href="#freq">重点排行榜</a>
+    <a href="#predict">12-26 题型预测</a>
+    <a href="#points">每个题型的复习点</a>
+    <a href="#plan">复习路线</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="basis">
+      <h2>一、这份规划的依据：工作区所有资料都读过了</h2>
+      <div class="key">
+        我把工作区里能看的资料全看了一遍之后才写这一篇：<strong>7 套近期试卷</strong>（2026-1-11、2025-01-05、2022 二学位、2020-2021 A、2019-2020 A、2019-2020 B、2014-2015 设计与实现）+ <strong>5 套 2006~2014 老卷</strong>（扫描件）+ <strong>教材 1~9 章习题</strong> + <strong>23 级作业 7 份</strong> + 练习题 + <strong>8.7 万字复习笔记</strong> + <strong>老师课件 chapt0~9</strong>。
+      </div>
+      <table>
+        <tr><th>资料</th><th>看了什么</th><th>结论</th></tr>
+        <tr><td>2026-1-11 · 2025-01-05 卷</td><td>逐题</td><td>最近两年，是<strong>题型模板</strong>（讲义 10 有逐题详解）</td></tr>
+        <tr><td>2022 · 2020-2021 · 2019-2020 A/B 卷</td><td>逐题 + 答案</td><td>补充题型（选择填空、段页式、成组链接、FAT16、双缓冲、图书馆…）</td></tr>
+        <tr><td>2014-2015 卷 + 2006~2014 老卷</td><td>选择/简答/计算</td><td>更老题型（判断、名词解释），只作概念参考</td></tr>
+        <tr><td>习题 1~9 章 + 作业 + 练习题</td><td>全部</td><td>与试卷套路一致，无新考点</td></tr>
+        <tr><td>复习笔记 + 导图 + 课件</td><td>全部</td><td>「必背」的底稿；补到 2 处遗漏（生成与启动、中断上下半部）</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="structure">
+      <h2>二、考试结构：7 道大题，题型固定</h2>
+      <div class="key">
+        近两年卷面：<strong>150 分钟、闭卷、100 分、7 道大题</strong>。题型固定 = 练会一个题型拿一类分。
+      </div>
+      <table>
+        <tr><th>题</th><th>2026-1-11 卷</th><th>2025-01-05 卷</th><th>近年规律</th></tr>
+        <tr><td>一</td><td>简答：Spooling 4 + 系统调用 4（8 分）</td><td>（无单独简答，挤在各题里）</td><td>概念简答 8~14 分</td></tr>
+        <tr><td>二</td><td>基础算法：银行家 6 + 磁盘调度 6 + 动态分区 8（20 分）</td><td>银行家 + 分区判定 + 多级页表</td><td>算法三件套 20 分</td></tr>
+        <tr><td>三</td><td>进程调度（抢占/非抢占优先数，12 分）</td><td>—</td><td>调度 12 分</td></tr>
+        <tr><td>四</td><td>PV：A、B 写 C 读（10 分）</td><td>PV 奇偶缓冲（2）</td><td>PV 10~14 分</td></tr>
+        <tr><td>五</td><td>请求分页（14 分）</td><td>多级页表（5）</td><td>存储 14 分</td></tr>
+        <tr><td>六</td><td>文件系统（16 分）</td><td>文件索引节点（7）</td><td>文件 12~16 分</td></tr>
+        <tr><td>七</td><td>PV 死锁找错（14 分）</td><td>单缓冲 + PV（6）</td><td>综合/找错 14 分</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="freq">
+      <h2>三、重点排行榜（6 套近年卷 + 2014 卷统计）</h2>
+      <table>
+        <tr><th>知识点</th><th>出现</th><th>优先级</th><th>看哪篇</th></tr>
+        <tr><td><strong>银行家算法</strong></td><td>6 / 6</td><td>🔴 S（必拿分）</td><td>04</td></tr>
+        <tr><td><strong>PV 同步 / 互斥</strong></td><td>6 / 6</td><td>🔴 S（必拿分）</td><td>03</td></tr>
+        <tr><td><strong>请求分页 / 缺页 / 置换</strong></td><td>5 / 6</td><td>🔴 S（必拿分）</td><td>06</td></tr>
+        <tr><td><strong>文件系统（索引 / 目录 / 磁盘块）</strong></td><td>6 / 6</td><td>🔴 S（必拿分）</td><td>08</td></tr>
+        <tr><td>动态分区分配</td><td>4 / 6</td><td>🟠 A（高频）</td><td>06</td></tr>
+        <tr><td>进程调度 / 状态变迁</td><td>4 / 6</td><td>🟠 A（高频）</td><td>05</td></tr>
+        <tr><td>磁盘调度</td><td>3 / 6</td><td>🟠 A（高频）</td><td>07</td></tr>
+        <tr><td>多级页表 / 地址变换 / 段页式</td><td>3 / 6</td><td>🟠 A（高频）</td><td>06</td></tr>
+        <tr><td>简答概念（Spooling / 系统调用 / 特权级 / 中断）</td><td>4 / 6</td><td>🟠 A（高频）</td><td>02 / 07 / 09</td></tr>
+        <tr><td>多道程序 · CPU 利用率</td><td>2 / 6</td><td>🟡 B（会做）</td><td>01</td></tr>
+        <tr><td>单 / 双缓冲</td><td>2 / 6</td><td>🟡 B（会做）</td><td>07</td></tr>
+        <tr><td>成组链接法 / FAT16</td><td>2 / 6</td><td>🟡 B（会做）</td><td>08 / 07</td></tr>
+        <tr><td>fork 填空、吊桥 PV、图书馆 PV、近似 LRU</td><td>老卷专属</td><td>⚪ C（看一遍）</td><td>各章正文</td></tr>
+      </table>
+      <div class="tip"><strong>一句话：</strong>S 级 4 块 + A 级 5 块 ≈ 卷面 80 分以上；B 级是「万一考到」的保险；C 级看一遍有印象就行。</div>
+    </section>
+
+    <section class="chapter" id="predict">
+      <h2>四、12-26 卷 · 题型预测（按优先级）</h2>
+      <div class="key">
+        <strong>预测逻辑：</strong>稳定不变的 S/A 级题型必出；B 级随机抽 1~2 个；C 级概率低但看懂不亏。
+      </div>
+      <table>
+        <tr><th>题</th><th>预测考什么</th><th>命中率</th><th>怎么准备</th></tr>
+        <tr><td>一</td><td>简答：Spooling / 系统调用三问 / 特权级 / 中断三分类 / 死锁四条件 / 设备独立性 / 死锁预防 vs 避免</td><td>高</td><td>背 09 的 20 条</td></tr>
+        <tr><td>二</td><td>银行家（必）+ 磁盘调度（电梯/SSTF）+ 动态分区（首次/最佳）</td><td>很高</td><td>04 + 07 + 06 的例题</td></tr>
+        <tr><td>三</td><td>进程调度：抢占 / 非抢占优先数 + 状态变迁图 + 时间轴</td><td>高</td><td>05 的 2026 第三题</td></tr>
+        <tr><td>四</td><td>PV：生产者-消费者变体 / 读者-写者变体 / 同步先后顺序</td><td>很高</td><td>03 四个模板</td></tr>
+        <tr><td>五</td><td>请求分页：地址转换 + LRU/FIFO + 缺页时间</td><td>很高</td><td>06 的 2026 第五题</td></tr>
+        <tr><td>六</td><td>文件系统：目录 + 索引 + 磁盘块次数（或最大文件计算）</td><td>很高</td><td>08 的 2026 第六题</td></tr>
+        <tr><td>七</td><td>PV 找错 / 死锁分析 / 综合（或缓冲时间题）</td><td>中高</td><td>03 的 2026 第七题 + 07 单缓冲</td></tr>
+        <tr><td>备选</td><td>多级页表、段页式、单/双缓冲速度、成组链接、FAT16、CPU 利用率、多道程序</td><td>中低</td><td>各章正文里都有</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="points">
+      <h2>五、每个题型的「复习点」（照着勾）</h2>
+      <table>
+        <tr><th>题型</th><th>必须会（做到就算过关）</th></tr>
+        <tr><td>简答</td><td>09 的 20 条能说出关键词；系统调用三问、Spooling 原理能写 3 句以上</td></tr>
+        <tr><td>银行家</td><td>算 Available / Need → 找安全序列 → 判断申请是否可行（3 分钟一题）</td></tr>
+        <tr><td>磁盘调度</td><td>由「当前 vs 上次」定方向 → 电梯 / SSTF 排次序 → 算总移动长度</td></tr>
+        <tr><td>动态分区</td><td>首次（地址最低）/ 最佳（最小够用）/ 最坏（最大）分配；按地址画空闲区队列</td></tr>
+        <tr><td>进程调度</td><td>画三态变迁图；非抢占 / 抢占时间轴；被抢占进程的剩余时间接着算</td></tr>
+        <tr><td>PV</td><td>互斥 / 同步 / 生产者-消费者 / 读者-写者四个模板能默写；先 P(资源) 再 P(mutex)</td></tr>
+        <tr><td>请求分页</td><td>拆虚地址 → 查页表 → 缺页看中断位 → LRU 淘汰 → 物理地址；访问时间（缺页要加 10⁸ 并重新执行）</td></tr>
+        <tr><td>文件系统</td><td>目录项数 = 目录大小 ÷ 目录项大小；最大文件 = (直接 + n + n²) × 块大小；打开文件按目录级数数磁盘块</td></tr>
+        <tr><td>PV 找错</td><td>指出死锁的循环等待（谁等谁）→ 举例 → 写无死锁方案</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="plan">
+      <h2>六、复习路线（按优先级走，不用全看）</h2>
+      <div class="routine">
+        <p><strong>第一轮（先拿 80 分）：S 级 4 块</strong></p>
+        <ol>
+          <li>03 第 4 章（PV）—— 最重要，先看</li>
+          <li>04 第 5 章（死锁 + 银行家）</li>
+          <li>06 第 7 章（主存）</li>
+          <li>08 第 9 章（文件系统）</li>
+        </ol>
+        <p><strong>第二轮（补 A/B 级）：</strong>05 进程调度 → 07 设备管理 → 01 第 1 章 → 02 第 2-3 章 → 09 简答</p>
+        <p><strong>第三轮（实战）：</strong>10 真题精讲 → 遮住答案做 2026 卷 → 对答案回讲义补 → 11 考前速通</p>
+      </div>
+    </section>
+
+    <div class="pager"><span class="ph">.</span><a href="00_复习路线图.html">下一篇：00 复习路线图 →</a></div>
+  </main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>

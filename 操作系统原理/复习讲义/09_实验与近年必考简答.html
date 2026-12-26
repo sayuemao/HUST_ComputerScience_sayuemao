@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>简答必背 · 详细讲义</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:22px 0 8px;font-size:17px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📘 简答必背 · 详细讲义</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+<details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html" class="cur">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html">🚀 11 考前速通</a>
+</details>
+
+    <a href="#roadmap">🗺️ 这页干什么</a>
+    <a href="#map">① 教材术语 ↔ Linux 对照</a>
+    <a href="#exp">② 应用层实验 ↔ 考试问法</a>
+    <a href="#qa">③ 必背简答 20 条</a>
+    <a href="#c2022">④ 选择/填空常考概念</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="roadmap">
+      <h2>🗺️ 这页干什么</h2>
+      <div class="key">
+        考试里的<strong>简答题</strong>（概念题）就靠这页：20 条问答 + 一张「教材词 ↔ Linux 词」对照表（你们这届做的是 openEuler 应用层实验，考试可能拿实验里的东西问概念）。
+      </div>
+    </section>
+
+    <section class="chapter" id="map">
+      <h2>① 教材术语 ↔ Linux 对照（背这张表）</h2>
+      <p>老师按教材讲，实验按 Linux 做，两套词指的是同一件事：</p>
+      <table>
+        <tr><th>教材（课件用词）</th><th>实验里的东西</th><th>解释</th></tr>
+        <tr><td>管态 / 核态 / 特权态</td><td>内核态、Ring 0</td><td>能执行特权指令</td></tr>
+        <tr><td>目态 / 用户态</td><td>用户态、Ring 3</td><td>不能直接访问硬件</td></tr>
+        <tr><td>系统功能调用</td><td>系统调用 syscall</td><td>int 0x80 / syscall / ecall</td></tr>
+        <tr><td>中断（广义）</td><td>异常 + 系统调用 + 中断请求</td><td>教材第 2 章的三分法</td></tr>
+        <tr><td>异常 exception</td><td>SIGFPE / SIGSEGV</td><td>与当前指令同步</td></tr>
+        <tr><td>进程控制块 PCB</td><td><code>task_struct</code></td><td>保存状态、优先级、CPU 现场</td></tr>
+        <tr><td>创建原语 create</td><td><code>fork()</code> / <code>clone()</code></td><td>Linux 用复制的方式创建</td></tr>
+        <tr><td>撤销 / 等待 / 唤醒原语</td><td><code>exit()</code> / 阻塞（sleep、read）/ <code>wake_up()</code></td><td>—</td></tr>
+        <tr><td>上锁 / 开锁</td><td><code>pthread_mutex_lock / unlock</code></td><td>语义一样</td></tr>
+        <tr><td>信号灯 (s,q)</td><td><code>sem_t</code>（P = <code>sem_wait</code>，V = <code>sem_post</code>）</td><td>教材 s 可为负（负值 = 等待进程数）</td></tr>
+        <tr><td>程序地址空间 / 逻辑地址</td><td>虚拟地址（VMA、MMU + 页表）</td><td>%p 打出来的地址</td></tr>
+        <tr><td>缺页中断 / 快表</td><td>page fault / TLB</td><td>页表的高速缓存</td></tr>
+        <tr><td>文件控制块 FCB / 目录项</td><td>inode / dentry</td><td>—</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="exp">
+      <h2>② 应用层实验 ↔ 考试可能怎么问</h2>
+      <table>
+        <tr><th>实验里做过的</th><th>考试可能怎么问</th><th>答题提示</th></tr>
+        <tr><td><code>strace</code> 看 <code>write()</code></td><td>系统调用的实现过程？用户态如何陷入内核？</td><td>陷入指令 + 调用号 + 系统调用表</td></tr>
+        <tr><td>制造除零，看 SIGFPE</td><td>异常分几类？缺页属于哪类？为什么能恢复？</td><td>同步异常；缺页是可恢复异常，调入页面后重新执行</td></tr>
+        <tr><td><code>maps</code> 看 VMA</td><td>页式地址变换过程？页表项包含什么？</td><td>页号查页表得块号，偏移不变</td></tr>
+        <tr><td><code>demand.c</code> 看缺页</td><td>请求页式的缺页处理流程？什么情况会抖动？</td><td>缺页中断 → 调入/置换 → 重新执行</td></tr>
+        <tr><td><code>fork / exec / wait</code></td><td>fork 的实现原理？exec 和 fork 的区别？</td><td>fork 复制进程（写时复制）；exec 替换地址空间</td></tr>
+        <tr><td><code>pthread</code> 竞态</td><td>临界区、互斥、同步？与时间有关的错误怎么产生？</td><td>共享变量没保护，执行顺序影响结果</td></tr>
+        <tr><td>生产者-消费者</td><td>用 PV 实现生产者-消费者，说明信号量含义和初值</td><td>sa=0、sb=n、mutex=1</td></tr>
+        <tr><td><code>stat</code> / <code>ln</code></td><td>文件控制块包含什么？硬链接与软链接的区别？</td><td>硬链接同 i 节点；软链接存路径</td></tr>
+        <tr><td><code>mount</code> / <code>/proc</code></td><td>虚拟文件系统的作用？文件系统的安装过程？</td><td>VFS 统一接口；mount 挂到目录树</td></tr>
+      </table>
+      <div class="tip">一句话：实验是「用 Linux 验证教材」，考试是「用教材解释 Linux」——把做过的事用教材的词说出来，就是答案。</div>
+    </section>
+
+    <section class="chapter" id="qa">
+      <h2>③ 必背简答 20 条（完整答案）</h2>
+
+      <div class="key"><strong>1. 操作系统的定义与四大特征</strong><br>
+      操作系统是管理计算机软硬件资源、控制协调并发活动、为用户和其他软件提供接口与环境的系统软件。四大特征：<strong>并发</strong>（多个程序在同一时间间隔内交替执行）、<strong>共享</strong>（资源供多个并发进程共同使用）、<strong>虚拟</strong>（把物理实体变为多个逻辑对应物）、<strong>不确定/异步</strong>（执行顺序和时间不确定，OS 负责协调）。</div>
+
+      <div class="key"><strong>2. 多道程序设计</strong><br>
+      主存中同时存放几道相互独立的程序，在系统控制下相互穿插运行；某道程序因等待 I/O 暂停时，调度另一道程序运行。特征：多道、宏观并行、微观串行。物质基础：<strong>足够大的主存</strong>。辅助技术：<strong>通道（或 DMA）+ 中断</strong>。</div>
+
+      <div class="key"><strong>3. 并发 vs 并行</strong><br>
+      并发：多个事件在<strong>同一时间间隔内</strong>发生（交替执行，单核也能并发）；并行：多个事件在<strong>同一时刻</strong>发生（同时执行，要多核）。并行一定意味着并发，并发不一定是并行。</div>
+
+      <div class="key"><strong>4. 管态 vs 用户态；特权指令举例</strong><br>
+      管态（内核态）是操作系统执行时的状态，可使用全部指令、访问全部资源；用户态（目态）是用户程序执行时的状态，禁止使用特权指令，只能访问自己的存储区域。特权指令如：I/O 指令、修改机器状态寄存器（MSR）、禁止中断、引导系统、修改处理器模式。</div>
+
+      <div class="key"><strong>5. 中断响应三步骤</strong><br>
+      ① <strong>中断进入（硬件）</strong>：收到中断信号，自动从用户态切到内核态；② <strong>中断处理（软件）</strong>：保护现场、执行中断处理程序、调中断返回指令；③ <strong>中断返回（硬件）</strong>：恢复现场、切回原来的状态。</div>
+
+      <div class="key"><strong>6. 三类中断的区别</strong><br>
+      异常：当前程序执行导致的<strong>同步</strong>事件，处理时机在异常指令执行过程中，返回<strong>发生异常的那条指令</strong>；系统调用：程序<strong>主动</strong>调用 OS 功能，处理时机在陷入指令执行完成后，返回下一条指令；外部中断（IRQ）：外部设备的<strong>异步</strong>事件，处理时机在指令执行间隙，返回下一条指令。</div>
+
+      <div class="key"><strong>7. 系统调用三问</strong><br>
+      ① 通过<strong>陷入指令（访管指令）</strong>实现：x86 的 int/syscall、RISC-V 的 ecall；② 用户程序把<strong>系统调用号</strong>放进约定寄存器，内核按号查<strong>系统调用表</strong>找到对应服务程序；③ 普通函数调用<strong>不会切换特权级</strong>，用户程序仍在用户态，不能执行特权指令、不能访问内核空间，会破坏隔离与安全。</div>
+
+      <div class="key"><strong>8. 静态链接 vs 动态链接</strong><br>
+      静态链接在编译时把库函数复制进可执行文件，不依赖外部库，但体积大、库更新需重新编译；动态链接只在程序中记录函数名和引用入口，运行时由加载器加载共享库（.so），省空间、库更新无需重编，但依赖外部库，库缺失或版本不兼容就跑不起来。</div>
+
+      <div class="key"><strong>9. 进程 vs 程序</strong><br>
+      进程是程序在给定活动空间和初始环境下、在一个处理机上的执行过程，是<strong>动态</strong>的、有生命周期、是竞争资源的基本单位；程序是<strong>静态</strong>的指令集合，不占系统资源，可以长期存在。一个程序可对应多个进程。</div>
+
+      <div class="key"><strong>10. 进程三态及变迁</strong><br>
+      三态：<strong>运行</strong>（正在 CPU 上执行）、<strong>就绪</strong>（已获得除 CPU 外的全部资源，一给 CPU 就能运行）、<strong>等待/阻塞</strong>（等待某事件，给 CPU 也不能运行）。变迁：就绪→运行（调度/分派）；运行→就绪（时间片到）；运行→等待（请求 I/O 等事件）；等待→就绪（事件完成）；就绪→等待一般不发生。</div>
+
+      <div class="key"><strong>11. PCB 的作用与内容</strong><br>
+      PCB（进程控制块）是<strong>进程存在的唯一标志</strong>，记录进程的动态特征及其与资源、其他进程的关系。内容：进程标识符、当前状态、队列指针、优先级、<strong>CPU 现场保护区</strong>、通信信息、家族联系、占有资源清单。</div>
+
+      <div class="key"><strong>12. 互斥 vs 同步</strong><br>
+      互斥：多个进程因竞争同一临界资源而产生的相互制约关系，同一时刻只允许一个进程访问；同步：并发进程为协作完成任务，在关键点上互相等待、互通消息以协调执行顺序。</div>
+
+      <div class="key"><strong>13. P/V 操作的定义</strong><br>
+      信号灯是二元组 (s,q)。P 操作：s=s−1，若 s≥0 进程继续执行，若 s&lt;0 则进程置等待态并插入等待队列；V 操作：s=s+1，若 s&gt;0 进程继续执行，若 s≤0 则从等待队列取出一个进程置就绪态。</div>
+
+      <div class="key"><strong>14. 死锁四个必要条件</strong><br>
+      ① 互斥条件；② 不剥夺条件；③ 部分分配（请求与保持）；④ 环路条件。四个条件<strong>同时满足</strong>才会发生死锁。</div>
+
+      <div class="key"><strong>15. 死锁预防 vs 避免</strong><br>
+      预防是静态策略，破坏四个必要条件之一（静态资源分配法破坏部分分配、有序资源分配法破坏环路、SPOOLing 破坏互斥）；避免是动态策略，允许必要条件存在，但在分配资源前用银行家算法判断分配后系统是否处于安全状态，安全才分配。</div>
+
+      <div class="key"><strong>16. 虚拟存储器</strong><br>
+      利用程序局部性，把程序全部放在辅存，只把当前要用的部分装入主存，执行时动态调度。特征：逻辑地址与物理地址分离、存储空间与虚地址空间分离、提供地址变换机构。物质基础：足够容量的辅存 + 一定容量的主存 + 地址变换机构。</div>
+
+      <div class="key"><strong>17. SPOOLing 原理</strong><br>
+      在多道程序系统中用程序模拟脱机 I/O 的外围控制机，在主机控制下由通道完成输入输出，把独占设备改造成共享设备。组成：输入井、输出井、预输入表、缓输出表、预输入程序、缓输出程序、井管理程序，硬件基础是通道 + 中断。进程输出时先写输出井，再由缓输出进程按顺序送设备。</div>
+
+      <div class="key"><strong>18. 设备独立性</strong><br>
+      用户程序使用<strong>逻辑设备名</strong>，与实际物理设备无关。优点：方便用户（不用记物理名）、提高设备利用率（灵活分配空闲设备）、增强系统可扩展性（新增设备不改程序）。</div>
+
+      <div class="key"><strong>19. 硬链接 vs 软链接</strong><br>
+      硬链接：多个目录项指向同一 i 节点，i 节点链接计数递增，删除源文件不影响其他链接；软链接（符号链接）：新建一个文件记录源文件的路径名，删除源文件后链接失效。</div>
+
+      <div class="key"><strong>20. 线程 vs 进程</strong><br>
+      线程是进程中的一条执行路径，有私有的栈，与同进程其他线程共享地址空间和资源。线程创建开销小、通信方便（直接共享内存）、切换不换页表（TLB 不失效）；进程有独立地址空间，是资源分配的基本单位，线程是调度的基本单位。</div>
+    </section>
+
+  
+<div class="pager"><a href="08_第9章_文件系统.html">← 上一篇：08 第9章 文件系统</a><a href="10_真题精讲_2025与2026.html">下一篇：10 真题精讲（2026 + 2025） →</a></div>
+    <section class="chapter" id="c2022">
+      <h2>④ 选择 / 填空常考概念（2022 卷真题，自测用）</h2>
+      <div class="tip">2022 二学位卷有 24 分选择 + 10 分填空，考的都是概念。下面这些是原题考点——能答出来说明概念过关。</div>
+      <table>
+        <tr><th>题</th><th>考点</th><th>答案</th></tr>
+        <tr><td>选择</td><td>让所有用户都得到及时响应的操作系统</td><td>分时操作系统</td></tr>
+        <tr><td>选择</td><td>多道程序设计的作用</td><td>提高 CPU 和外部设备的系统吞吐率</td></tr>
+        <tr><td>选择</td><td>不属于 PSW 的内容</td><td>设备忙标志</td></tr>
+        <tr><td>选择</td><td>不是特权指令的指令</td><td>比较指令</td></tr>
+        <tr><td>选择</td><td>段页式的地址映像表</td><td>每个进程一张段表、每个段一张页表</td></tr>
+        <tr><td>选择</td><td>一个进程有几个 PCB</td><td>唯一一个</td></tr>
+        <tr><td>选择</td><td>程序里 fork(); fork(); 创建几个进程</td><td>3 个（原进程 + 3 个新进程，共 4 个）</td></tr>
+        <tr><td>选择</td><td>设备独立性是指</td><td>用户程序使用的设备与实际使用哪台设备无关</td></tr>
+        <tr><td>选择</td><td>16 位地址的虚拟地址空间</td><td>64KB（2^16）</td></tr>
+        <tr><td>选择</td><td>位示图主要用来</td><td>磁盘空间的分配与回收</td></tr>
+        <tr><td>选择</td><td>最不便于扩充的文件物理结构</td><td>连续文件</td></tr>
+        <tr><td>选择</td><td>回收后空闲区数 +1 的情况</td><td>无上邻也无下邻空闲区</td></tr>
+        <tr><td>填空</td><td>死锁条件：互斥、不可剥夺、___、环路</td><td>部分分配（请求与保持）</td></tr>
+        <tr><td>填空</td><td>UNIX 目录项由___和___组成</td><td>文件名、i 节点号</td></tr>
+        <tr><td>填空</td><td>中断响应的实质是交换用户程序和中断处理程序的___和___</td><td>PSW（程序状态字）、PC（程序计数器）</td></tr>
+        <tr><td>填空</td><td>信号量的值小于 0 时表示</td><td>有 |s| 个进程在等待该资源</td></tr>
+        <tr><td>填空</td><td>目录表目指向另一目录表目的共享技术</td><td>链接（硬链接）</td></tr>
+        <tr><td>填空</td><td>单处理机 5 个用户进程、当前用户态，就绪用户进程最多___个、最少___个</td><td>最多 4 个、最少 0 个</td></tr>
+        <tr><td>填空</td><td>把低速独占设备改造成共享设备的技术</td><td>SPOOLing（虚拟设备技术）</td></tr>
+      </table>
+    </section>
+
+</main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>

@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第4章 进程与 PV · 详细讲义</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:22px 0 8px;font-size:17px}
+.chapter h4{color:var(--acc);margin:14px 0 6px;font-size:15px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+.kp{display:inline-block;background:var(--purL);color:var(--pur);font-size:12px;padding:2px 10px;border-radius:12px;font-weight:600;margin-right:6px}
+.sol-step{display:flex;gap:12px;margin:10px 0;padding:10px 14px;background:var(--card);border-left:4px solid var(--acc);border-radius:0 8px 8px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sol-step .step-num{flex-shrink:0;width:26px;height:26px;background:var(--acc);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px}
+.sol-step .step-content{flex:1}
+.example-box{border:1px solid var(--bd);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--card);position:relative}
+.example-box .ex-tag{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:4px;font-weight:600}
+.collapse{margin-top:10px;border:1px dashed var(--bd);border-radius:6px;overflow:hidden;cursor:pointer}
+.collapse-head{padding:8px 14px;background:var(--code);font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
+.collapse .arrow{transition:transform .3s}
+.collapse.open .arrow{transform:rotate(90deg)}
+.collapse-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 14px}
+.collapse.open .collapse-body{max-height:10000px;padding:10px 14px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:10px 14px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:14px;line-height:1.5}
+svg{display:block;margin:10px 0}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📘 第 4 章 进程与 PV · 详细讲义</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+<details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html" class="cur">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html">🚀 11 考前速通</a>
+</details>
+
+    <a href="#roadmap">🗺️ 这章考什么</a>
+    <a href="#why">4.1 为什么要有进程</a>
+    <a href="#what">4.2 进程是什么</a>
+    <a href="#state">4.3 三态与 PCB</a>
+    <a href="#control">4.4 进程控制原语</a>
+    <a href="#mutex">4.5 互斥与同步</a>
+    <a href="#pv">4.6 信号灯与 P/V</a>
+    <a href="#patterns">4.7 四个 PV 模板</a>
+    <a href="#barber">4.8 理发师 + 经典 PV 真题</a>
+    <a href="#thread">4.9 线程与通信</a>
+    <a href="#examples">4.10 真题精讲（4 道）</a>
+    <a href="#warn">4.11 易错点</a>
+    <a href="#summary">4.12 本章小结</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="roadmap">
+      <h2>🗺️ 这章考什么</h2>
+      <div class="key">
+        这是<strong>全卷最重</strong>的一章：2026 年第四题（PV，10 分）+ 第七题（PV 找错，14 分）；2025 年第 2 题（PV 奇偶缓冲）；2022 年第七题（PV，12 分）；2020 年第二题（临界区 + PV，10 分）。<br>
+        <strong>三个重点：</strong>① 进程三态 + PCB ② P/V 操作的定义 ③ PV 模板（生产者-消费者、读者-写者）。概念部分看一遍就行，<strong>时间全砸在 PV 上</strong>。
+      </div>
+    </section>
+
+    <section class="chapter" id="why">
+      <h2>4.1 为什么要有「进程」</h2>
+      <h3>先看两种程序执行方式</h3>
+      <table>
+        <tr><th></th><th>顺序程序</th><th>并发程序</th></tr>
+        <tr><td>怎么跑</td><td>一个程序按顺序从头跑到尾</td><td>多个程序同时在系统里（交替）跑，执行时间重叠</td></tr>
+        <tr><td>特点</td><td><strong>顺序性、封闭性、可再现性</strong>（结果只跟输入有关）</td><td><strong>失去封闭性、失去可再现性</strong>；程序与计算不再一一对应；存在相互制约</td></tr>
+      </table>
+      <div class="tip"><strong>并发语句：</strong><code>cobegin S1; S2; …; Sn; coend</code> 表示 S1~Sn 同时（并发）执行。</div>
+
+      <h3>「与时间有关的错误」</h3>
+      <p>并发程序如果共享了变量、又不加控制，结果就取决于「谁先跑、谁后跑」——这就是<strong>与时间有关的错误</strong>。</p>
+      <div class="example-box">
+        <span class="ex-tag">例子</span>
+        <p><strong>题目：</strong>A、B 两个进程都要执行 <code>n = n + 1</code>，n 初始为 0。正常做完 n 应该是 2，为什么可能变成 1？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解释 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>因为 <code>n = n + 1</code> 实际分三步：<strong>读 n → 加 1 → 写回 n</strong>。<br>
+            如果 A 刚读出 n=0（还没写回），B 也读出 n=0；然后 A 写回 1、B 也写回 1 → 最后 n=1，少加了一次。<br>
+            <strong>解决办法：</strong>把「读-改-写」这段变成一个「不能被打断」的整体（临界区），同一时刻只让一个进程进来——这就是后面<strong>互斥</strong>要干的事。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="what">
+      <h2>4.2 进程是什么</h2>
+      <div class="key">
+        <strong>进程的定义：</strong>一个程序在给定活动空间和初始环境下，在一个处理机上的<strong>执行过程</strong>。它是<strong>动态</strong>的——有创建、运行、暂停、结束。
+      </div>
+      <table>
+        <tr><th>对比</th><th>进程（动态的）</th><th>程序（静态的）</th></tr>
+        <tr><td>是什么</td><td>程序的一次执行过程 / 活动单位</td><td>指令集合 / 文件</td></tr>
+        <tr><td>资源</td><td>竞争系统资源的基本单位</td><td>不占系统资源（存在磁盘上）</td></tr>
+        <tr><td>对应关系</td><td>一个程序可以对应多个进程（开两个记事本 = 两个进程）</td><td>一个进程至少包含一个程序</td></tr>
+        <tr><td>生命周期</td><td>有创建、运行、终止</td><td>没有生命周期，一直存在</td></tr>
+      </table>
+      <p><strong>进程 = 程序与数据 + PCB（进程控制块）。</strong>程序与数据是它要干的活，PCB 是系统管理它的「档案袋」。</p>
+    </section>
+
+    <section class="chapter" id="state">
+      <h2>4.3 三个基本状态与 PCB</h2>
+      <h3>三个基本状态（必背）</h3>
+      <table>
+        <tr><th>状态</th><th>人话</th></tr>
+        <tr><td><strong>运行（running）</strong></td><td>已经拿到 CPU，正在跑</td></tr>
+        <tr><td><strong>就绪（ready）</strong></td><td>其他资源都齐了，<strong>就差 CPU</strong>——一给它 CPU 就能跑</td></tr>
+        <tr><td><strong>等待 / 阻塞（wait）</strong></td><td>在等某件事（比如 I/O 完成），<strong>给 CPU 也跑不了</strong></td></tr>
+      </table>
+      <svg viewBox="0 0 680 250" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs>
+          <marker id="a41" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2d5a8e"/></marker>
+          <marker id="a42" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c0392b"/></marker>
+        </defs>
+        <!-- nodes -->
+        <rect x="60" y="95" width="130" height="50" rx="25" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/>
+        <text x="125" y="126" text-anchor="middle" font-size="15">就绪</text>
+        <rect x="275" y="20" width="130" height="50" rx="25" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/>
+        <text x="340" y="51" text-anchor="middle" font-size="15">运行</text>
+        <rect x="490" y="95" width="130" height="50" rx="25" fill="#fef5e7" stroke="#e67e22" stroke-width="1.5"/>
+        <text x="555" y="126" text-anchor="middle" font-size="15">等待</text>
+        <!-- ready -> running -->
+        <path d="M185,105 C215,70 245,55 275,50" fill="none" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#a41)"/>
+        <text x="200" y="58" font-size="12" fill="#2d5a8e">调度</text>
+        <!-- running -> ready -->
+        <path d="M275,72 C245,88 215,100 190,108" fill="none" stroke="#c0392b" stroke-width="1.5" marker-end="url(#a42)"/>
+        <text x="205" y="100" font-size="12" fill="#c0392b">时间片到</text>
+        <!-- running -> wait -->
+        <path d="M405,60 C440,70 465,85 490,100" fill="none" stroke="#c0392b" stroke-width="1.5" marker-end="url(#a42)"/>
+        <text x="430" y="70" font-size="12" fill="#c0392b">请求 I/O</text>
+        <!-- wait -> ready -->
+        <path d="M490,130 C420,195 260,195 190,132" fill="none" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#a41)"/>
+        <text x="340" y="200" text-anchor="middle" font-size="12" fill="#2d5a8e">事件完成（I/O 结束）</text>
+        <text x="340" y="236" text-anchor="middle" font-size="12" fill="#4a4a6a">图 4-1 进程三态变迁图（必背）</text>
+      </svg>
+      <div class="warn"><strong>易错：</strong>「就绪 → 等待」一般不发生（就绪已经什么都不缺了，不用再等事件）。<br>「等待 → 运行」只有少数系统支持；多数系统是等待 → 就绪 → 运行。</div>
+
+      <h3>PCB（进程控制块）</h3>
+      <div class="key">
+        <strong>PCB 是进程存在的唯一标志。</strong>系统靠它来管理和调度进程。
+      </div>
+      <table>
+        <tr><th>PCB 里的字段</th><th>干什么用</th></tr>
+        <tr><td>进程标识符</td><td>唯一标识这个进程</td></tr>
+        <tr><td>进程当前状态</td><td>运行 / 就绪 / 等待</td></tr>
+        <tr><td>队列指针</td><td>指向同一队列的下一个 PCB（把同状态的进程串成队列）</td></tr>
+        <tr><td>进程优先级</td><td>调度时比较用</td></tr>
+        <tr><td><strong>CPU 现场保护区</strong></td><td>进程让出 CPU 时，把寄存器内容存这里；下次回来时恢复</td></tr>
+        <tr><td>通信信息 / 家族联系</td><td>消息队列指针；父进程、子进程</td></tr>
+        <tr><td>占有资源清单</td><td>已经占用的内存块、设备等</td></tr>
+      </table>
+      <div class="tip"><strong>队列怎么组织：</strong>就绪队列（所有就绪的 PCB，按调度策略排）；等待队列（按等待的事件分类，如打印机队列、I/O 队列）；运行指针（单 CPU 只指向一个正在运行的进程）。</div>
+    </section>
+
+    <section class="chapter" id="control">
+      <h2>4.4 进程控制原语</h2>
+      <p><strong>原语 = 不可分割的原子操作</strong>（执行时不许被打断）。进程的「生老病死」都由原语完成：</p>
+      <table>
+        <tr><th>原语</th><th>干什么</th><th>关键步骤</th></tr>
+        <tr><td><strong>create</strong>（创建）</td><td>建一个新进程</td><td>查重 → 申请空 PCB → 填信息（名字、优先级）→ 加入就绪队列和 PCB 总链 → 返回 PID</td></tr>
+        <tr><td><strong>kill / exit</strong>（撤销）</td><td>结束进程，释放资源</td><td>取当前 PID → 释放资源归还父进程 → 从总链摘除 → 释放 PCB → 转调度</td></tr>
+        <tr><td><strong>susp</strong>（阻塞 / 等待）</td><td>进程自己等某件事</td><td>保护现场到 PCB → 状态改「等待」→ PCB 进等待队列 → 转调度（换别人跑）</td></tr>
+        <tr><td><strong>wakeup</strong>（唤醒）</td><td>把等这件事的进程叫醒</td><td>找等待队列 → 队首 PCB 移出 → 状态改「就绪」→ 进就绪队列</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="mutex">
+      <h2>4.5 互斥与同步</h2>
+      <table>
+        <tr><th>词</th><th>人话</th><th>例子</th></tr>
+        <tr><td><strong>临界资源</strong></td><td>一次只能给一个进程用的资源</td><td>打印机、公用变量、缓冲区</td></tr>
+        <tr><td><strong>临界区</strong></td><td>进程里「碰这个资源」的那段代码</td><td>修改共享变量 <code>x = x + 1</code> 的那几行</td></tr>
+        <tr><td><strong>互斥</strong></td><td>你用了我就不能用（抢同一个东西）</td><td>两个进程都要打印</td></tr>
+        <tr><td><strong>同步</strong></td><td>你得等我做完你才能做（排先后）</td><td>生产者放完数据，消费者才能取</td></tr>
+      </table>
+      <div class="tip"><strong>锁（最简单的互斥工具）：</strong>用变量 w 表示资源状态（0 = 空闲，1 = 被占）。<strong>上锁</strong>：w=1 就循环等，w=0 就置 1 进去；<strong>开锁</strong>：用完置 w=0。这就是「自旋等」的思路。</div>
+    </section>
+
+    <section class="chapter" id="pv">
+      <h2>4.6 信号灯与 P/V 操作（必背，一字不差）</h2>
+      <div class="key">
+        <strong>信号灯 = 一个整数 s + 一个等待队列 q。</strong>s 的初值<strong>不能为负</strong>，用之前必须说清它的含义（比如「空缓冲区数」）。
+      </div>
+      <div class="routine">
+        <p><strong>P(s)（申请资源，原子操作）：</strong></p>
+<pre>s = s - 1;
+如果 s &gt;= 0  →  进程继续执行;
+如果 s &lt; 0   →  进程变成「等待」，放进 s 的等待队列，换别的进程跑;</pre>
+        <p style="margin-top:10px"><strong>V(s)（释放资源，原子操作）：</strong></p>
+<pre>s = s + 1;
+如果 s &gt; 0   →  进程继续执行;
+如果 s &lt;= 0  →  从等待队列里取一个进程，变成「就绪」;</pre>
+      </div>
+      <div class="tip">
+        <strong>口诀：</strong>P 是申请（减 1，不够就睡）；V 是释放（加 1，有人等就醒一个）。<br>
+        <strong>互斥信号灯初值 1：</strong>mutex=1 没人用；0 一个在用；-1 一个在用、一个在等。<br>
+        <strong>同步信号灯初值 0：</strong>s=0 没资源；s=-k 有 k 个进程在等；s&gt;0 有 s 个可用资源。
+      </div>
+    </section>
+
+    <section class="chapter" id="patterns">
+      <h2>4.7 四个 PV 模板（背下来直接套）</h2>
+
+      <h3>模板 1：互斥（最简单）</h3>
+<pre>semaphore mutex = 1;
+P1:  ... P(mutex); 临界区; V(mutex); ...
+P2:  ... P(mutex); 临界区; V(mutex); ...</pre>
+
+      <h3>模板 2：同步（排先后）</h3>
+<pre>semaphore s = 0;        // 初值 0：事情还没发生
+先做的进程:  ... 做完; V(s); ...
+后做的进程:  ... P(s); 再做; ...</pre>
+      <div class="tip">记法：<strong>先做的 V，后做的 P，初值 0。</strong></div>
+
+      <h3>模板 3：生产者-消费者（有界缓冲区 n）</h3>
+      <p>场景：生产者往缓冲区放产品，消费者从缓冲区取产品。缓冲区容量 n。</p>
+      <svg viewBox="0 0 680 250" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs><marker id="a43" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#4a4a6a"/></marker></defs>
+        <text x="95" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#2d5a8e">生产者</text>
+        <rect x="20" y="32" width="150" height="28" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="95" y="51" text-anchor="middle" font-size="12">生产一个产品</text>
+        <rect x="20" y="68" width="150" height="28" rx="4" fill="#f4ecf7" stroke="#6c3483"/><text x="95" y="87" text-anchor="middle" font-size="12">P(sb) 申请空位</text>
+        <rect x="20" y="104" width="150" height="28" rx="4" fill="#f4ecf7" stroke="#6c3483"/><text x="95" y="123" text-anchor="middle" font-size="12">P(mutex) 抢锁</text>
+        <rect x="20" y="140" width="150" height="28" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="95" y="159" text-anchor="middle" font-size="12">放入缓冲区</text>
+        <rect x="20" y="176" width="150" height="28" rx="4" fill="#f4ecf7" stroke="#6c3483"/><text x="95" y="195" text-anchor="middle" font-size="12">V(mutex) 放锁</text>
+        <rect x="20" y="212" width="150" height="28" rx="4" fill="#f4ecf7" stroke="#6c3483"/><text x="95" y="231" text-anchor="middle" font-size="12">V(sa) 通知有货</text>
+        <!-- arrows down -->
+        <line x1="95" y1="60" x2="95" y2="68" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <line x1="95" y1="96" x2="95" y2="104" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <line x1="95" y1="132" x2="95" y2="140" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <line x1="95" y1="168" x2="95" y2="176" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <line x1="95" y1="204" x2="95" y2="212" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <!-- buffer -->
+        <rect x="240" y="90" width="200" height="70" rx="8" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="340" y="120" text-anchor="middle" font-size="13">缓冲区（容量 n）</text>
+        <text x="340" y="140" text-anchor="middle" font-size="11" fill="#4a4a6a">sa=有货数  sb=空位数</text>
+        <line x1="170" y1="154" x2="240" y2="130" stroke="#27ae60" marker-end="url(#a43)"/>
+        <text x="205" y="128" font-size="11" fill="#27ae60">put</text>
+        <!-- consumer -->
+        <text x="585" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#2d5a8e">消费者</text>
+        <rect x="510" y="32" width="150" height="28" rx="4" fill="#f4ecf7" stroke="#6c3483"/><text x="585" y="51" text-anchor="middle" font-size="12">P(sa) 等有货</text>
+        <rect x="510" y="68" width="150" height="28" rx="4" fill="#f4ecf7" stroke="#6c3483"/><text x="585" y="87" text-anchor="middle" font-size="12">P(mutex) 抢锁</text>
+        <rect x="510" y="104" width="150" height="28" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="585" y="123" text-anchor="middle" font-size="12">取出产品</text>
+        <rect x="510" y="140" width="150" height="28" rx="4" fill="#f4ecf7" stroke="#6c3483"/><text x="585" y="159" text-anchor="middle" font-size="12">V(mutex) 放锁</text>
+        <rect x="510" y="176" width="150" height="28" rx="4" fill="#f4ecf7" stroke="#6c3483"/><text x="585" y="195" text-anchor="middle" font-size="12">V(sb) 通知有空位</text>
+        <rect x="510" y="212" width="150" height="28" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="585" y="231" text-anchor="middle" font-size="12">消费</text>
+        <line x1="585" y1="60" x2="585" y2="68" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <line x1="585" y1="96" x2="585" y2="104" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <line x1="585" y1="132" x2="585" y2="140" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <line x1="585" y1="168" x2="585" y2="176" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <line x1="585" y1="204" x2="585" y2="212" stroke="#4a4a6a" marker-end="url(#a43)"/>
+        <line x1="440" y1="115" x2="510" y2="120" stroke="#27ae60" marker-end="url(#a43)"/>
+        <text x="475" y="105" font-size="11" fill="#27ae60">get</text>
+      </svg>
+      <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 4-2 生产者-消费者：生产者先 P(sb) 再 P(mutex)；消费者先 P(sa) 再 P(mutex)</p>
+<pre>semaphore sa = 0;     // 满缓冲区数（有货数）
+semaphore sb = n;     // 空缓冲区数（空位数）
+semaphore mutex = 1;  // 互斥访问缓冲区
+
+生产者:
+    while (1) {
+        生产一个产品;
+        P(sb);        // 先申请空位（同步 P）
+        P(mutex);     // 再抢缓冲区（互斥 P）
+        放入缓冲区;
+        V(mutex);
+        V(sa);        // 通知消费者：有货了
+    }
+
+消费者:
+    while (1) {
+        P(sa);        // 等有货
+        P(mutex);
+        取出产品;
+        V(mutex);
+        V(sb);        // 通知生产者：有空位了
+        消费产品;
+    }</pre>
+      <div class="warn"><strong>P 的顺序不能反：</strong>生产者必须先 P(sb) 再 P(mutex)。如果先 P(mutex)：缓冲区满时生产者拿着锁去睡，消费者拿不到锁 → <strong>死锁</strong>。V 的顺序随便。</div>
+
+      <h3>模板 4：读者-写者（读者优先）</h3>
+      <p>规则：多个读者可以同时读；写者必须独占（写的时候不能有读者和其他写者）。</p>
+<pre>int readcount = 0;
+semaphore x = 1;     // 保护 readcount 这个变量
+semaphore wsem = 1;  // 写者互斥（也挡住读者）
+
+读者:
+    while (1) {
+        P(x); readcount++;
+        if (readcount == 1) P(wsem);   // 第一个读者：把写者锁住
+        V(x);
+        读数据;
+        P(x); readcount--;
+        if (readcount == 0) V(wsem);   // 最后一个读者：放行写者
+        V(x);
+    }
+
+写者:
+    while (1) { P(wsem); 写数据; V(wsem); }</pre>
+      <div class="tip"><strong>一句话记：</strong>第一个读者锁写者，最后一个读者放写者；中间的读者只管给 readcount 加一减一。<br>
+      <strong>缺点：</strong>读者源源不断时，写者可能一直等（饥饿）。</div>
+    </section>
+
+    <section class="chapter" id="barber">
+      <h2>4.8 理发师问题（标准解法 + 逐句解释）</h2>
+
+      <div class="warn">
+        <strong>先说结论（你指出的地方）：</strong>原来那版代码<strong>核心逻辑不会死锁</strong>，但有<strong>两处不规范、考试容易扣分</strong>：<br>
+        ① <strong>信号灯注释写错了</strong>：原版把 <code>server</code> 注释成「理发师可服务」（初值却是 0，按字面该是 1），把 <code>customer</code> 注释成「等待的顾客数」（真正记等待人数的是 <code>waiting</code>）。<br>
+        ② <strong><code>V(customer)</code> 放在了 <code>V(mutex)</code> 外面</strong>：这样「占号 waiting++」和「通知理发师 V(customer)」被拆成两步，中间存在「号已占、还没叫醒理发师」的窗口。标准写法是把 <code>V(customer)</code> 放进临界区、紧跟 <code>waiting++</code> 之后。
+      </div>
+
+      <h3>问题重述</h3>
+      <p>理发店有 <strong>1 位理发师</strong>、<strong>1 把理发椅</strong>、<strong>n 把等候椅</strong>。没顾客时理发师睡觉；顾客来了，若等候椅有空位就坐下取号并叫醒理发师，若等候椅满了就转身离开；理发师被叫醒后叫一个号、给该顾客理发，理完接着睡或叫下一个。</p>
+
+      <h3>信号灯定义（背这个，注释要对）</h3>
+      <table>
+        <tr><th>信号灯 / 变量</th><th>初值</th><th>准确含义</th></tr>
+        <tr><td><code>customer</code></td><td>0</td><td><strong>「有多少顾客已取号、在等理发师叫号」</strong>，用来<strong>叫醒理发师</strong>（理发师 P(customer) 睡在这里）</td></tr>
+        <tr><td><code>server</code></td><td>0</td><td><strong>「理发师允许某个顾客来理发」的许可</strong>，用来<strong>叫醒顾客</strong>（顾客 P(server) 睡在这里）。<br>⚠️ 它不是「理发师可服务」——初值是 0 不是 1，因为理发师在没顾客时是睡着的</td></tr>
+        <tr><td><code>mutex</code></td><td>1</td><td>互斥保护 <code>waiting</code>（多个顾客同时来时，要排队改等候人数）</td></tr>
+        <tr><td><code>waiting</code></td><td>0</td><td><strong>等候椅上正在等待的顾客数</strong>（判断 <code>waiting &lt; n</code> 用）</td></tr>
+      </table>
+
+      <h3>修正后的标准代码</h3>
+<pre>semaphore customer = 0;  // 已取号、等理发师叫号的顾客数（叫醒理发师）
+semaphore server   = 0;  // 理发师叫号许可（叫醒某个顾客）
+semaphore mutex    = 1;  // 互斥保护 waiting
+int waiting = 0;         // 等候椅上坐着的顾客数
+
+理发师 Server():
+    while (1) {
+        P(customer);     // ① 没顾客就睡；有顾客取号才醒
+        P(mutex);        // ② 进临界区，准备改 waiting
+        waiting--;       // ③ 一个顾客从等候椅起身去理发
+        V(mutex);        // ④ 释放临界区
+        V(server);       // ⑤ 叫号：放行一个正在等 server 的顾客
+        理发;             // ⑥ 提供服务
+    }
+
+顾客 Customer():
+    P(mutex);            // ① 进临界区，先检查有没有空椅
+    if (waiting &lt; n) {   // ② 还有空等候椅
+        waiting++;       // ③ 占一个号
+        V(customer);     // ④ 叫醒理发师（和占号在同一临界区，原子配对）
+        V(mutex);        // ⑤ 释放临界区
+        P(server);       // ⑥ 等理发师叫到自己
+        被理发;
+    } else {             // 等候椅满了
+        V(mutex);        // ⑦ 释放锁
+        离店;             // ⑧ 不等待，直接走
+    }</pre>
+
+      <svg viewBox="0 0 680 175" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs><marker id="abar" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#4a4a6a"/></marker></defs>
+        <rect x="12" y="28" width="125" height="42" rx="6" fill="#e8f0fa" stroke="#2d5a8e"/>
+        <text x="74" y="47" text-anchor="middle" font-size="12">顾客：占号</text>
+        <text x="74" y="62" text-anchor="middle" font-size="10">waiting++，V(customer)</text>
+        <line x1="137" y1="49" x2="178" y2="49" stroke="#4a4a6a" marker-end="url(#abar)"/>
+        <text x="157" y="40" font-size="10" text-anchor="middle">V</text>
+        <rect x="178" y="28" width="130" height="42" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="243" y="47" text-anchor="middle" font-size="12">理发师醒来</text>
+        <text x="243" y="62" text-anchor="middle" font-size="10">P(customer)，waiting--</text>
+        <line x1="308" y1="49" x2="349" y2="49" stroke="#4a4a6a" marker-end="url(#abar)"/>
+        <text x="328" y="40" font-size="10" text-anchor="middle">V</text>
+        <rect x="349" y="28" width="130" height="42" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="414" y="47" text-anchor="middle" font-size="12">叫号</text>
+        <text x="414" y="62" text-anchor="middle" font-size="10">V(server)</text>
+        <line x1="479" y1="49" x2="520" y2="49" stroke="#4a4a6a" marker-end="url(#abar)"/>
+        <text x="499" y="40" font-size="10" text-anchor="middle">P</text>
+        <rect x="520" y="28" width="145" height="42" rx="6" fill="#e8f0fa" stroke="#2d5a8e"/>
+        <text x="592" y="47" text-anchor="middle" font-size="12">顾客被理发</text>
+        <text x="592" y="62" text-anchor="middle" font-size="10">P(server) 通过</text>
+        <text x="340" y="108" text-anchor="middle" font-size="12" fill="#2d5a8e">customer 负责「顾客 → 叫醒理发师」，server 负责「理发师 → 叫醒某个顾客」</text>
+        <text x="340" y="140" text-anchor="middle" font-size="12" fill="#4a4a6a">图 4-4 理发师问题的两次「唤醒」：两个信号灯各管一个方向</text>
+      </svg>
+
+      <h3>一步步走一遍（为什么不会错）</h3>
+      <ol style="margin:0 0 10px 20px">
+        <li><strong>一开始没顾客：</strong>理发师执行 <code>P(customer)</code>，customer 从 0 变 −1 → 理发师<strong>阻塞睡在 customer 队列里</strong>。</li>
+        <li><strong>第 1 个顾客来：</strong><code>P(mutex)</code> → <code>waiting=0 &lt; n</code> → <code>waiting=1</code> → <code>V(customer)</code>（customer 从 −1 回 0，<strong>唤醒理发师</strong>）→ <code>V(mutex)</code> → 自己 <code>P(server)</code> 阻塞等叫号。</li>
+        <li><strong>理发师被唤醒：</strong><code>P(mutex)</code> → <code>waiting=0</code>（顾客离座去理发椅）→ <code>V(mutex)</code> → <code>V(server)</code>（唤醒刚才等 server 的顾客）→ 开始理发。</li>
+        <li><strong>理发进行中又来顾客：</strong>新顾客 <code>waiting=1</code>、<code>V(customer)</code>（customer=1，记下「还有人等着」）、<code>P(server)</code> 阻塞。理发师理完回到循环，<code>P(customer)</code> 直接通过（customer=0），不睡觉，继续叫下一个。</li>
+        <li><strong>等候椅满了（waiting == n）：</strong>新顾客进临界区发现 <code>waiting &lt; n</code> 不成立 → <code>V(mutex)</code> → <strong>直接离店</strong>，不调用任何 P(customer)/P(server)，所以不会卡住别人。</li>
+      </ol>
+
+      <div class="tip"><strong>为什么 <code>V(customer)</code> 要放在 <code>V(mutex)</code> 之前？</strong>因为「占一个号 waiting++」和「叫醒理发师 V(customer)」必须是一件事。若按原版先放锁再叫醒，中间可能出现「A 已占号但还没 V(customer)，B 抢先占号并叫醒了理发师」的交错；虽然总账守恒、不死锁，但 waiting 与 customer 的对应关系被拆开，严格判卷按「同在临界区」给分。</div>
+      <div class="warn"><strong>三个常见错误：</strong>① 把 <code>server</code> 初值写成 1（错，没顾客时理发师是睡着的，初值 0）；② 顾客满了还执行 <code>P(customer)</code>（错，满椅要直接走，不能等）；③ 把「判断 waiting &lt; n」放到 <code>P(mutex)</code> 外面（错，waiting 是共享变量，必须锁内判断和修改）。</div>
+
+      <h3>📜 经典 PV 真题精讲（4 道，全部展开）</h3>
+
+      <!-- 真题 1 -->
+      <div class="example-box">
+        <span class="ex-tag">2019-2020 A 卷 第四题（8 分）</span>
+        <p><strong>题目：</strong>某同学实现两个进程售票，<code>Ticket=100</code>，<code>s1=1, s2=0</code>：<br>
+        P1：<code>while(票未完) { P(s1); 卖出当前票 Ticket; Ticket--; t1++; V(s2); }</code><br>
+        P2：<code>while(票未完) { P(s2); 卖出当前票 Ticket; Ticket--; t2++; V(s1); }</code><br>
+        (1) 指出临界资源并说出 P1、P2 分别卖了多少张票？(2) 该程序是否符合临界资源互斥的要求？若不符合，给出正确描述。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">找临界资源</span>
+              <p><strong>临界资源 = 票数 <code>Ticket</code></strong>（两个进程都要读它、改它）。售票那三行 <code>P(s1); 卖票; Ticket--; t1++; V(s2);</code> 就是临界区。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">各卖多少张</span>
+              <p>看 s1、s2 怎么「接力」：初值 s1=1、s2=0 → 只能 P1 先卖 → P1 卖完 V(s2) → 换 P2 卖 → P2 卖完 V(s1) → 再换 P1……<strong>严格一人一张交替</strong>，共 100 张 → <strong>P1 卖 50 张、P2 卖 50 张</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">是否符合互斥要求 → 不符合！</span>
+              <p>这份程序实现的是<strong>「同步（严格轮流）」</strong>，不是<strong>「互斥（谁先抢到谁用）」</strong>。理由：</p>
+              <ul style="margin:4px 0 4px 18px">
+                <li>互斥的精神是：同一时刻只有一个进程进临界区，<strong>但谁先谁后不规定</strong>，所以两个进程可以连续由同一个进程卖多张。</li>
+                <li>s1/s2 的接力却<strong>强制 P1、P2 必须严格交替</strong>，并发度退化成完全串行。</li>
+                <li>更致命：若某一方先卖完（或退出）不再 V 对方需要的信号，另一个进程就会<strong>永久阻塞在 P(s1) 或 P(s2) 上</strong>。</li>
+              </ul>
+            </div></div>
+            <div class="sol-step"><span class="step-num">4</span><div class="step-content"><span class="kp">正确改法：只用一把互斥锁</span>
+<pre>semaphore mutex = 1;   // 保护临界资源 Ticket 的互斥信号灯
+main() { int Ticket = 100; int t1=0, t2=0;
+    cobegin P1(); P2(); coend }
+
+P1(): while (票未完) {
+        P(mutex);
+        卖出当前票 Ticket; Ticket--; t1++;
+        V(mutex);
+      }
+P2(): while (票未完) {
+        P(mutex);
+        卖出当前票 Ticket; Ticket--; t2++;
+        V(mutex);
+      }</pre>
+              <p>两个进程用<strong>同一把 mutex</strong>，谁先抢到谁卖；临界区里只干「读 Ticket → 卖 → Ticket--」，出临界区立刻 V(mutex)。这才是互斥，不会死锁、也不会卡在某一方退出上。</p></div></div>
+            <div class="key">答题踩分点：临界资源 = Ticket（2 分）；各卖 50 张；不符合互斥、实现的是同步（2 分）；用单一 mutex=1 改写（6 分）。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真题 2 -->
+      <div class="example-box">
+        <span class="ex-tag">2019-2020 A 卷 第八题（12 分）</span>
+        <p><strong>题目：</strong>两组进程 GET1、PUT1 和 GET2、PUT2 共用一个缓冲区 S，分别完成文件 F1、F2 的誊抄。GET1 不断从 F1 读入数据放入 S，PUT1 从 S 取出写入 F3；GET2 从 F2 读入放入 S，PUT2 从 S 取出写入 F4。给出四个进程并发执行的程序描述。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">难点在哪</span>
+              <p>缓冲区 S <strong>只有一个</strong>，且四个人共用。除了「S 一次只能有一个人用」，还要保证：<br>
+              ① GET1 放进去的数据<strong>只能由 PUT1 取</strong>（写进 F3），不能让 PUT2 拿走写到 F4；<br>
+              ② GET1 不能连着占 S 放好几次而把 PUT1 饿死。所以每一对（GET1/PUT1、GET2/PUT2）之间也要有同步信号。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">信号灯设计（6 个）</span>
+<pre>semaphore s  = 1;   // 缓冲区 S 的互斥：一次只允许一个进程访问 S
+semaphore e1 = 1;   // GET1 是否可以读 F1 放 S（保证 GET1 与 PUT1 交替）
+semaphore f1 = 0;   // GET1 已放入 S 的数据（属于 F1）可供 PUT1 取
+semaphore e2 = 1;   // GET2 是否可以读 F2 放 S（保证 GET2 与 PUT2 交替）
+semaphore f2 = 0;   // GET2 已放入 S 的数据（属于 F2）可供 PUT2 取</pre>
+              <p>注意 <code>e1/e2</code> 相当于每对的「空缓冲区」许可：GET1 放完后必须等 PUT1 取走（PUT1 执行 V(e1)）才能再放下一次，这样两组才有公平机会。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">完整程序</span>
+<pre>main() {
+    cobegin GET1(); PUT1(); GET2(); PUT2(); coend
+}
+GET1(): while (F1 未读完) {
+        P(e1); P(s);          // 先等本组许可，再抢缓冲区 S
+        读 F1 写缓冲 S;
+        V(f1);                // 通知 PUT1：F1 的数据已放好
+    }
+PUT1(): while (F3 未写完) {
+        P(f1);                // 等 GET1 放好 F1 的数据
+        读缓冲 S 写 F3;
+        V(s); V(e1);          // 释放 S，并放行 GET1 下一轮
+    }
+GET2(): while (F2 未读完) {
+        P(e2); P(s);
+        读 F2 写缓冲 S;
+        V(f2);                // 通知 PUT2：F2 的数据已放好
+    }
+PUT2(): while (F4 未写完) {
+        P(f2);
+        读缓冲 S 写 F4;
+        V(s); V(e2);
+    }</pre></div></div>
+            <div class="sol-step"><span class="step-num">4</span><div class="step-content"><span class="kp">走一遍 &amp; 易错</span>
+              <p>GET1 执行 <code>P(e1)</code>（e1=0）、<code>P(s)</code>（s=0）、放数据、<code>V(f1)</code>（f1=1）；PUT1 <code>P(f1)</code> 通过、取数据写 F3、<code>V(s)</code>、<code>V(e1)</code>，这一轮结束。若此时 GET2 抢到 <code>P(e2); P(s)</code>，也能正常放 F2 的数据，且 <code>f2</code> 只叫 PUT2，不会串文件。<br>
+              <strong>易错：</strong>① 只写一对 empty/full 而不区分 f1/f2 → PUT 可能把 F1 的数据写进 F4；② P 顺序反成 <code>P(s); P(e1)</code> → GET1 占着 S 等 e1，PUT1 要拿 S 才能 V(e1)，死锁。</p></div></div>
+            <div class="key">本质：一个「共享缓冲区 + 两组生产者-消费者」，s 管互斥，e1/f1 与 e2/f2 各管一对的同步。官方答案注明 e1/e2 可省，但带上更稳、能防饿死。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真题 3 -->
+      <div class="example-box">
+        <span class="ex-tag">2019-2020 B 卷 第八题（12 分）</span>
+        <p><strong>题目：</strong>4 个进程 P1、P2、P3、P4 共享一个缓冲池，池中有 10 个缓冲区（每个 512B）。P1、P2 不断计算并把数据填入空缓冲区，P3、P4 不断从满缓冲区取出并打印。空缓冲区排成空闲队列，满缓冲区排成满队列。(1) 画初始队列；(2) 用 PV 实现四进程同步。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">初始队列</span>
+              <p>开始时 10 个缓冲区全空：<strong>空闲缓冲区队列</strong> = [buf0 → buf1 → … → buf9]（10 个）；<strong>满缓冲区队列</strong> = 空（NULL）。</p>
+              <svg viewBox="0 0 680 145" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar03b" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+  <text x="10" y="48" font-size="12" fill="#2d5a8e">空闲队列</text>
+  <text x="90" y="48" font-size="12">Head</text>
+  <line x1="130" y1="42" x2="148" y2="42" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar03b)"/>
+  <g fill="#eafaf1" stroke="#27ae60">
+    <rect x="152" y="24" width="44" height="34" rx="4"/><rect x="212" y="24" width="44" height="34" rx="4"/>
+    <rect x="272" y="24" width="44" height="34" rx="4"/><rect x="332" y="24" width="44" height="34" rx="4"/>
+    <rect x="392" y="24" width="44" height="34" rx="4"/><rect x="452" y="24" width="44" height="34" rx="4"/>
+    <rect x="512" y="24" width="44" height="34" rx="4"/><rect x="572" y="24" width="44" height="34" rx="4"/>
+  </g>
+  <g font-size="11" text-anchor="middle" fill="#1a1a2e">
+    <text x="174" y="45">buf0</text><text x="234" y="45">buf1</text><text x="294" y="45">buf2</text><text x="354" y="45">buf3</text>
+    <text x="414" y="45">buf4</text><text x="474" y="45">buf5</text><text x="534" y="45">buf6</text><text x="594" y="45">buf7</text>
+  </g>
+  <g stroke="#2d5a8e" stroke-width="1.3" marker-end="url(#ar03b)">
+    <line x1="196" y1="41" x2="210" y2="41"/><line x1="256" y1="41" x2="270" y2="41"/><line x1="316" y1="41" x2="330" y2="41"/>
+    <line x1="376" y1="41" x2="390" y2="41"/><line x1="436" y1="41" x2="450" y2="41"/><line x1="496" y1="41" x2="510" y2="41"/>
+    <line x1="556" y1="41" x2="570" y2="41"/><line x1="616" y1="41" x2="632" y2="41"/>
+  </g>
+  <text x="638" y="45" font-size="11">…buf9</text>
+  <text x="10" y="108" font-size="12" fill="#e67e22">满缓冲区队列</text>
+  <text x="126" y="108" font-size="12">Head → NULL（空）</text>
+  <rect x="270" y="88" width="150" height="30" rx="5" fill="#fef5e7" stroke="#e67e22" stroke-dasharray="4,2"/>
+  <text x="345" y="108" text-anchor="middle" font-size="11" fill="#e67e22">初始没有满缓冲区</text>
+</svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 4-3 2019-2020 B 卷第八题：初始空闲队列 10 个、满队列为空</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">信号灯设计</span>
+<pre>semaphore s1 = 0;      // 满缓冲区个数（供输出进程 P3/P4 使用）
+semaphore s2 = 10;     // 空闲缓冲区个数（供计算进程 P1/P2 使用）
+semaphore mutex1 = 1;  // 满缓冲区队列的互斥
+semaphore mutex2 = 1;  // 空闲缓冲区队列的互斥</pre>
+              <p>这是「<strong>多生产者（2 个）+ 多消费者（2 个）+ 缓冲池（10 个）</strong>」，比基本生产者-消费者多了「队列本身要互斥」：摘/插队列的动作不能两个人同时做，所以两个队列各配一把锁。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">完整程序</span>
+<pre>main() { cobegin cp1(); cp2(); iop1(); iop2(); coend }
+
+计算进程 cp() {            // P1、P2 都调用它
+    while (计算未完成) {
+        得到一个计算结果;
+        P(s2);             // ① 先申请空缓冲区（同步 P，必须在锁前）
+        P(mutex2);         // ② 再锁空闲队列
+        从空闲缓冲队列摘下首元素;
+        V(mutex2);         // ③ 摘完就放锁（填数据在锁外，提高并发）
+        把结果送入该缓冲区;
+        P(mutex1);         // ④ 锁满队列
+        把该缓冲区插入满队列尾;
+        V(mutex1);
+        V(s1);             // ⑤ 通知输出进程：多了一个满缓冲区
+    }
+}
+
+输出进程 iop() {           // P3、P4 都调用它
+    while (打印未完成) {
+        P(s1);             // ① 等有满缓冲区
+        P(mutex1);         // ② 锁满队列
+        从满缓冲队列摘下首元素;
+        V(mutex1);         // ③ 摘完放锁（打印在锁外）
+        把该缓冲区内容输出打印;
+        P(mutex2);         // ④ 锁空闲队列
+        把该缓冲区插入空闲队列尾;
+        V(mutex2);
+        V(s2);             // ⑤ 通知计算进程：多了一个空缓冲区
+    }
+}</pre></div></div>
+            <div class="sol-step"><span class="step-num">4</span><div class="step-content"><span class="kp">关键顺序 &amp; 易错</span>
+              <p><strong>先 P(资源) 再 P(锁)</strong>：cp 先 <code>P(s2)</code> 再 <code>P(mutex2)</code>。若反过来，10 个空缓冲区全用完时 cp 会<strong>拿着 mutex2 睡在 s2 上</strong>，iop 要归还缓冲区却拿不到 mutex2 → 死锁。<br>
+              <strong>摘下队列元素后就放锁</strong>，具体填数据/打印放在锁外，这样两个计算进程可以并行填各自的缓冲区。<br>
+              <strong>易错：</strong>只设一个 mutex 也可以正确，但两个队列分别加锁并发度更高（官方答案用两把）。</p></div></div>
+            <div class="key">本质就是 4.7 的生产者-消费者模板，只是缓冲区从 1 个变成 10 个的「池」，并且队列操作需要额外互斥。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真题 4 -->
+      <div class="example-box">
+        <span class="ex-tag">2020-2021 A 卷 第九题（12 分）</span>
+        <p><strong>题目：</strong>图书馆有 100 个座位，每位读者进入要在登记表上登记，退出时注销，登记表一次只能有一个人登记或注销。(1) 人满后后续读者<strong>持续等待</strong>，用 PV 描述；(2) 人满后后续读者<strong>不再等待、转身离开</strong>，用 PV 描述。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">(1) 等待版：直接用座位信号灯</span>
+<pre>semaphore seats   = 100;  // 空余座位数
+semaphore register = 1;   // 登记表互斥（一次只能一人登记/注销）
+
+cobegin 读者1(); 读者2(); … 读者n(); coend
+
+读者i():
+    P(seats);             // 有空座就进，没空座就阻塞等待（题目要求的「持续等待」）
+    进入图书馆;
+    P(register); 登记; V(register);
+    阅读;
+    P(register); 注销; V(register);
+    V(seats);             // 离开，释放一个座位
+    离开;</pre>
+              <p>这里 <code>seats</code> 的 P 操作天然带「没座位就睡」的语义，正好满足「持续等待」，是最直接的写法。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(2) 离开版：不能用 P(seats)，改用计数变量</span>
+              <p><strong>核心矛盾：</strong>「转身离开」意味着要<strong>先看一眼满没满，满了就走，不能阻塞</strong>。而 <code>P(seats)</code> 在 seats=0 时一定把人阻塞住——所以第 (1) 问的信号量写法在这里<strong>不能用</strong>！必须用一个可以被保护的共享计数变量来判断。</p>
+<pre>int readers = 0;          // 当前在馆人数（共享变量）
+semaphore register = 1;   // 登记表互斥
+semaphore mutex   = 1;    // 保护 readers 的读-判断-改
+
+cobegin 读者1(); 读者2(); … 读者n(); coend
+
+读者i():
+    P(mutex);
+    if (readers &gt;= 100) { // 人满：不等待，直接走
+        V(mutex);
+        转身离开;
+    } else {              // 有座：先占名额
+        readers++;
+        V(mutex);
+    }
+    P(register); 登记; V(register);
+    阅读;
+    P(register); 注销; V(register);
+    P(mutex); readers--; V(mutex);   // 离开时释放名额
+    离开;</pre></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">对比总结 &amp; 易错</span>
+              <table>
+                <tr><th></th><th>(1) 持续等待</th><th>(2) 转身离开</th></tr>
+                <tr><td>判断「满」的手段</td><td><code>P(seats)</code> 阻塞</td><td><code>if (readers &gt;= 100)</code> 非阻塞判断</td></tr>
+                <tr><td>为什么</td><td>信号灯自带「不够就睡」</td><td>信号灯不能「试一下不成功就算了」，必须用共享变量 + 锁</td></tr>
+              </table>
+              <p><strong>易错：</strong>① 第 (2) 问还写 <code>P(seats)</code> → 直接错（会等待而不是离开）；② <code>readers++</code> 或 <code>if (readers&gt;=100)</code> 不放在 <code>P(mutex)…V(mutex)</code> 里 → 两个读者同时看到 99 个名额、一起挤进来超员；③ 忘记「登记表互斥 register」只锁登记和注销这两步，不能把整个「阅读」锁住。</p></div></div>
+            <div class="key">这道题真正考的是：<strong>「要等」用信号灯 P，「不等就走」用共享变量 + 互斥锁做非阻塞判断</strong>。这是 PV 题里非常经典的一对对照。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="thread">
+      <h2>4.9 线程与进程通信（了解）</h2>
+      <div class="key">
+        <strong>线程：</strong>进程里的一条执行路径。每个线程有自己<strong>私有的栈</strong>，但和同进程的其他线程<strong>共享内存和资源</strong>。<br>
+        <strong>优点：</strong>创建开销小、通信方便（直接共享内存）、切换不换页表（TLB 不失效）。
+      </div>
+      <p><strong>进程通信：</strong>消息缓冲通信（send / receive 原语）、信箱通信。Linux 里就是管道、共享内存、消息队列、信号。</p>
+    </section>
+
+    <section class="chapter" id="examples">
+      <h2>4.10 真题精讲（4 道）</h2>
+
+      <div class="example-box">
+        <span class="ex-tag">2025 第 2 题</span>
+        <p><strong>题目：</strong>使用 PV 信号灯描述进程 P1、P2、P3、P4 的并发与同步。有一大小为 N 的缓冲区，P1、P2 用 gen() 生成随机正整数、用 put() 放入缓冲区；P3 用 getodd() 取奇数，P4 用 geteven() 取偶数。用伪代码描述，信号灯需标明含义。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">先想清楚要几个信号灯</span>
+              <p>缓冲区有 N 个位置 → 需要 empty（空位）；奇数和偶数要分开通知 → 需要 odd、even；缓冲区要互斥访问 → 需要 mutex。</p>
+<pre>semaphore mutex = 1;   // 互斥访问缓冲区
+semaphore empty = N;   // 空槽数
+semaphore odd   = 0;   // 缓冲里奇数的个数
+semaphore even  = 0;   // 缓冲里偶数的个数</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">生产者 P1 / P2</span>
+<pre>P1（P2 一样）:
+    while (true) {
+        x = gen();
+        P(empty); P(mutex);
+        put(x);
+        if (x % 2 == 1) V(odd); else V(even);
+        V(mutex);
+    }</pre></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">消费者 P3 / P4</span>
+<pre>P3: while (true) { P(odd);  P(mutex); x = getodd();  V(mutex); V(empty); }
+P4: while (true) { P(even); P(mutex); x = geteven(); V(mutex); V(empty); }</pre></div></div>
+            <div class="key">要点：empty 防溢出；odd/even 按奇偶唤醒；mutex 保证互斥访问缓冲区。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2026 第四题（10 分）</span>
+        <p><strong>题目：</strong>三个并发进程 A、B、C：A 和 B 都对文件 F 执行写操作，C 对文件 F 执行读操作。约束：F 不允许同时写或读写；C 只能在 A 和 B 都完成写操作之后才能读。用信号量和 PV 操作描述。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">信号灯</span>
+<pre>semaphore mutex = 1;   // 互斥访问文件 F（写-写、读-写都互斥）
+semaphore doneA = 0;   // A 写完了
+semaphore doneB = 0;   // B 写完了</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">写者 A / B</span>
+<pre>A:  P(mutex); 写文件; V(mutex); V(doneA);
+B:  P(mutex); 写文件; V(mutex); V(doneB);</pre></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">读者 C</span>
+<pre>C:  P(doneA); P(doneB);   // 先等 A、B 都写完
+    P(mutex);              // 再抢互斥，确保读的时候没有写
+    读文件;
+    V(mutex);</pre>
+              <p>为什么 C 要先等 doneA/doneB 再 P(mutex)？如果先 P(mutex) 再等，C 可能拿着锁等 A/B 写 → 死锁。</p></div></div>
+            <div class="key">答案见上。要点：mutex 保互斥，doneA/doneB 保「等两个都写完」。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2026 第七题（14 分）</span>
+        <p><strong>题目：</strong>P 向缓冲区输入数据；Q 取出负数、算绝对值后放回；R 取出数据并打印。缓冲区容量 1。信号灯：s1=1（缓冲区空）、s2=0（有负数）、s3=0（有非负数）。程序：<br>
+        P：输入 a；P(s1)；放入；if(a&gt;=0) V(s3) else V(s2)<br>
+        Q：P(s2)；取出 b；V(s1)；算绝对值；P(s1)；放入；V(s3)<br>
+        R：P(s3)；取 c；V(s1)；打印 c<br>
+        (1) P 输入 1,-2,3，R 打印顺序有几种可能？列出。(2) 为什么可能死锁？举例子说明过程。(3) 设计无死锁方案。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">(1) 打印顺序</span>
+              <p>输入 1 → 放进缓冲区 → V(s3) → R 取 1 打印。<br>
+              输入 -2 → Q 取走算绝对值（算出 2）→ 放回 → V(s3) → R 取 2 打印。<br>
+              输入 3 → 放进去 → R 取 3 打印。<br>
+              但注意：<strong>2 和 3 谁先进缓冲区，谁就先被打印</strong>——Q 算绝对值的时候，P 可能已经把 3 放进去了。<br>
+              所以两种：<strong>1, 2, 3</strong> 和 <strong>1, 3, 2</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(2) 死锁原因</span>
+              <p>Q 取出负数后先 <code>V(s1)</code> 把缓冲区让出来，再去算绝对值，算完还要 <code>P(s1)</code> 才能放回。<strong>这期间 P 可以再塞一个负数进来</strong>。之后：</p>
+              <ul style="margin:4px 0 4px 18px">
+                <li>Q 算完 → P(s1) 阻塞（缓冲区被占着）；</li>
+                <li>R 只等 s3（缓冲区里是负数）→ 阻塞；</li>
+                <li>P 想再放 → P(s1) 阻塞（缓冲区满）；</li>
+                <li>缓冲区的负数只有 Q 能取，但 Q 在等 s1 → 循环等待 → <strong>死锁</strong>。</li>
+              </ul>
+              <p><strong>例子：输入 -2, -3</strong>：P 放 -2 → Q 取 -2 并 V(s1) 去算 → P 立刻放 -3 → Q 算完等 s1，R 等 s3，P 等 s1。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">(3) 无死锁改法</span>
+              <p>核心：<strong>Q 从取出负数到放回绝对值期间，一直占着缓冲区（不释放 s1）</strong>。去掉 Q 的 V(s1) 和第二次 P(s1)：</p>
+<pre>P: 输入a; P(s1); 放入; if(a&gt;=0) V(s3); else V(s2);
+Q: P(s2); 取出b; 算绝对值; 放入; V(s3);
+R: P(s3); 取c; V(s1); 打印c;</pre></div></div>
+            <div class="key">答案：① 2 种（1,2,3 / 1,3,2）；② Q 计算时让出 s1，P 可塞负数 → 循环等待；③ Q 全程占用缓冲区直到放回。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2020 卷 二（10 分）</span>
+        <p><strong>题目：</strong>P1：… x=x+1; … m=m*3; … y:=0; print(y); …；P2：… y=y*y; … if(x&lt;0){…}else{…} … z=z+n; …（x、y、m、n、z 都是共享变量）。(1) 找出所有临界区（并发度尽量高）(2) 用 PV 写程序。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p><strong>(1) 临界区</strong>——只挑「两个进程都碰同一个变量」的段：<br>
+            P1：<code>x = x + 1;</code> 和 <code>y := 0; print(y);</code><br>
+            P2：<code>y = y*y;</code> 和 <code>if (x&lt;0) {...} else {...}</code><br>
+            （m=m*3、z=z+n 只有一个进程碰，不算临界区。）</p>
+            <p><strong>(2) 程序</strong>：</p>
+<pre>semaphore mutex1 = 1;   // 保护 x
+semaphore mutex2 = 1;   // 保护 y
+
+P1: ... P(mutex1); x=x+1; V(mutex1); ...
+    ... m=m*3; ...
+    ... P(mutex2); y:=0; print(y); V(mutex2); ...
+
+P2: ... P(mutex2); y=y*y; V(mutex2); ...
+    ... P(mutex1); if(x&lt;0){ V(mutex1); ... } else { V(mutex1); ... } ...
+    ... z=z+n; ...</pre>
+            <p>小技巧：if 的两个分支里要<strong>尽早 V(mutex1)</strong>——只在判断 x 的那一下持锁，分支里不再碰 x 就释放，并发度最高。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="chapter" id="warn">
+      <h2>4.11 易错点</h2>
+      <div class="warn"><strong>1.</strong> 生产者-消费者：<strong>先 P(空位) 再 P(mutex)</strong>，顺序反了会死锁；V 顺序随意。</div>
+      <div class="warn"><strong>2.</strong> 信号灯初值不能为负；互斥初值 1，同步初值 0。</div>
+      <div class="warn"><strong>3.</strong> 互斥 vs 同步：互斥是「抢同一个东西」，同步是「等对方先做」。</div>
+      <div class="warn"><strong>4.</strong> PCB 是进程存在的<strong>唯一标志</strong>；程序不是。</div>
+      <div class="warn"><strong>5.</strong> PV 题写完自查三件事：每个 P 有对应 V 吗？有没有「拿着锁等」的路径？信号灯含义和初值写了吗？</div>
+    </section>
+
+    <section class="chapter" id="summary">
+      <h2>4.12 本章小结（一页背完）</h2>
+      <div class="key">
+        <ul style="margin:0 0 0 18px">
+          <li>顺序程序：顺序性、封闭性、可再现性；并发程序：失去封闭性/可再现性、程序与计算不再一一对应、相互制约（间接/直接）</li>
+          <li>与时间有关的错误：共享变量没保护，结果跟执行顺序有关</li>
+          <li>进程 = 程序在给定活动空间和初始环境下的执行过程；PCB 是唯一标志</li>
+          <li>三态：运行 / 就绪（只差 CPU）/ 等待（等事件）；就绪→等待不发生；时间片到 运行→就绪；I/O 请求 运行→等待；事件完成 等待→就绪</li>
+          <li>原语：create / kill / susp / wakeup（原子操作）</li>
+          <li>临界资源、临界区、互斥、同步</li>
+          <li>信号灯 (s,q)；P：s=s-1，&lt;0 阻塞；V：s=s+1，≤0 唤醒</li>
+          <li>模板：互斥 mutex=1；同步 s=0 先 V 后 P；生产者消费者 sa=0/sb=n/mutex=1；读者写者 readcount+x+wsem</li>
+          <li>线程：私有栈 + 共享地址空间，创建开销小、通信方便</li>
+        </ul>
+      </div>
+    </section>
+
+  
+<div class="pager"><a href="02_第2-3章_结构与硬件支持_用户接口.html">← 上一篇：02 第2-3章 硬件基础 + 用户接口</a><a href="04_第5章_资源分配与调度.html">下一篇：04 第5章 死锁与银行家 →</a></div>
+</main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>

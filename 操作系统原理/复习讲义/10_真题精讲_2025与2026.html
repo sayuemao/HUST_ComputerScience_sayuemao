@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>真题精讲：2026-1-11 与 2025-01-05 · 详细讲义</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:22px 0 8px;font-size:17px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+.kp{display:inline-block;background:var(--purL);color:var(--pur);font-size:12px;padding:2px 10px;border-radius:12px;font-weight:600;margin-right:6px}
+.sol-step{display:flex;gap:12px;margin:10px 0;padding:10px 14px;background:var(--card);border-left:4px solid var(--acc);border-radius:0 8px 8px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sol-step .step-num{flex-shrink:0;width:26px;height:26px;background:var(--acc);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px}
+.sol-step .step-content{flex:1}
+.example-box{border:1px solid var(--bd);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--card);position:relative}
+.example-box .ex-tag{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:4px;font-weight:600}
+.collapse{margin-top:10px;border:1px dashed var(--bd);border-radius:6px;overflow:hidden;cursor:pointer}
+.collapse-head{padding:8px 14px;background:var(--code);font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
+.collapse .arrow{transition:transform .3s}
+.collapse.open .arrow{transform:rotate(90deg)}
+.collapse-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 14px}
+.collapse.open .collapse-body{max-height:10000px;padding:10px 14px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:10px 14px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:14px;line-height:1.5}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>🎯 真题精讲：2026-1-11 与 2025-01-05 · 详细讲义</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+<details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html" class="cur">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html">🚀 11 考前速通</a>
+</details>
+
+    <a href="#e2026">2026 卷结构</a>
+    <a href="#q2026-1">2026 一 简答</a>
+    <a href="#q2026-2">2026 二 基础算法</a>
+    <a href="#q2026-3">2026 三 进程调度</a>
+    <a href="#q2026-4">2026 四 PV</a>
+    <a href="#q2026-5">2026 五 请求分页</a>
+    <a href="#q2026-6">2026 六 文件系统</a>
+    <a href="#q2026-7">2026 七 PV 找错</a>
+    <a href="#e2025">2025 卷结构</a>
+    <a href="#q2025-1">2025 1 CPU 利用率</a>
+    <a href="#q2025-2">2025 2 PV 奇偶</a>
+    <a href="#q2025-3">2025 3 银行家</a>
+    <a href="#q2025-4">2025 4 分区判定</a>
+    <a href="#q2025-5">2025 5 多级页表</a>
+    <a href="#q2025-6">2025 6 单缓冲</a>
+    <a href="#q2025-7">2025 7 文件索引</a>
+    <a href="#takeaway">两套卷的结论</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="e2026">
+      <h2>📋 2026-1-11 卷 · 结构</h2>
+      <table>
+        <tr><th>题</th><th>考什么</th><th>分值</th><th>看哪篇</th></tr>
+        <tr><td>一</td><td>简答：Spooling 4 + 系统调用 4</td><td>8</td><td>07 / 02</td></tr>
+        <tr><td>二</td><td>银行家 6 + 磁盘调度 6 + 动态分区 8</td><td>20</td><td>04 / 07 / 06</td></tr>
+        <tr><td>三</td><td>进程调度（非抢占 / 抢占优先数）</td><td>12</td><td>05</td></tr>
+        <tr><td>四</td><td>PV：A、B 写，C 读</td><td>10</td><td>03</td></tr>
+        <tr><td>五</td><td>请求分页（地址转换 + LRU + 时间）</td><td>14</td><td>06</td></tr>
+        <tr><td>六</td><td>文件系统（目录 + 二级索引 + 磁盘块次数）</td><td>16</td><td>08</td></tr>
+        <tr><td>七</td><td>PV 找错（死锁 + 改写）</td><td>14</td><td>03</td></tr>
+      </table>
+      <div class="tip"><strong>做卷子建议：</strong>先遮住「点开看解答」自己做，做完再展开对照。每题下面都有「思路」，不会做时先看思路。</div>
+    </section>
+
+    <section class="chapter" id="q2026-1">
+      <h2>2026 一、简答（8 分）</h2>
+      <div class="example-box">
+        <span class="ex-tag">一-1（4 分）</span>
+        <p><strong>题目：</strong>一台打印机，进程 A、B 同时请求打印多页文档，要求快速响应、且各自文档完整输出不交替。简述 Spooling（假脱机）的工作原理。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p><strong>思路：</strong>Spooling 要答出「是什么 + 组成 + 怎么工作」三层。</p>
+            <p>① <strong>是什么：</strong>SPOOLing 是在多道程序系统中用程序模拟脱机 I/O 的外围控制机，在主机控制下由通道完成输入输出，把<strong>独占设备改造成共享设备</strong>（虚拟设备）。<br>
+            ② <strong>组成：</strong>输入井、输出井（磁盘存储区）、预输入表、缓输出表、预输入程序、缓输出程序、井管理程序；硬件基础是<strong>通道 + 中断</strong>。<br>
+            ③ <strong>怎么工作（对应题目）：</strong>进程 A、B 请求打印时，系统不直接启动打印机，而是把各自的打印数据<strong>先写到输出井</strong>里各自的队列（进程立刻得到响应，继续干别的）；随后<strong>缓输出进程</strong>按队列顺序把输出井里的数据一块块送打印机——先打完 A 的整份文档，再打 B 的整份文档，所以不会交替。</p>
+          </div>
+        </div>
+      </div>
+      <div class="example-box">
+        <span class="ex-tag">一-2（4 分）</span>
+        <p><strong>题目：</strong>系统调用通过什么硬件指令实现？内核如何区分不同类型的系统调用？为什么不能用普通函数调用实现内核服务？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>① <strong>硬件指令：</strong>陷入指令（访管指令）——x86 的 int / syscall、RISC-V 的 ecall。<br>
+            ② <strong>怎么区分：</strong>用户程序把<strong>系统调用号</strong>放进约定寄存器（如 eax/rax），内核用这个号去<strong>系统调用表</strong>里查对应的处理函数。<br>
+            ③ <strong>为什么不能用普通函数：</strong>普通函数调用<strong>不会切换特权级</strong>，用户程序还在用户态，不能执行特权指令、不能碰内核空间——如果允许直接调内核代码，隔离和安全就没了。必须由硬件通过陷入机制强制切到内核态。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2026-2">
+      <h2>2026 二、基础算法（20 分）</h2>
+      <div class="example-box">
+        <span class="ex-tag">二-1 银行家（6 分）</span>
+        <p><strong>题目：</strong>10 台打印机，P1/P2/P3 最大需求 8/7/4，已分配 4/2/2。(1) 安全吗？(2) P1 再申请 1 台可以吗？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">算 Available 和 Need</span>
+<pre>Available = 10 − (4+2+2) = 2
+Need: P1 = 8−4 = 4,  P2 = 7−2 = 5,  P3 = 4−2 = 2</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">安全性检查</span>
+<pre>Work=2 → P3 要 2，够 → P3 完成，Work = 2+2 = 4
+Work=4 → P1 要 4，够 → P1 完成，Work = 4+4 = 8
+Work=8 → P2 要 5，够 → P2 完成
+安全序列：P3 → P1 → P2</pre>
+              <div class="key">(1) 安全，安全序列 P3→P1→P2。</div></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">P1 申请 1 台</span>
+              <p>1 ≤ Need(P1)=4，1 ≤ Available=2 → 试分配：Available=1，P1 的 Need=3。<br>
+              此时 Available=1：P1 要 3、P2 要 5、P3 要 2 —— 谁都不够，找不到安全序列。</p>
+              <div class="key">(2) 不可行（分完就不安全了，让 P1 等）。</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="example-box">
+        <span class="ex-tag">二-2 磁盘调度（6 分）</span>
+        <p><strong>题目：</strong>磁道 0~199，当前 120，上次 105。请求 186、158、115、90。电梯和 SSTF 的次序 + 总移动。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">定方向</span>
+              <p>当前 120 &gt; 上次 105 → 磁头正在向<strong>增大</strong>方向走。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">电梯</span>
+<pre>沿增大方向：158 → 186（这个方向没请求了）
+掉头向减小方向：115 → 90
+次序：120 → 158 → 186 → 115 → 90
+移动 = |158-120| + |186-158| + |186-115| + |115-90|
+     = 38 + 28 + 71 + 25 = 162</pre></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">SSTF</span>
+<pre>120 → 最近 115（5）→ 最近 90（25）→ 最近 158（68）→ 186（28）
+次序：120 → 115 → 90 → 158 → 186
+移动 = 5 + 25 + 68 + 28 = 126</pre></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="example-box">
+        <span class="ex-tag">二-3 动态分区（8 分）</span>
+        <p><strong>题目：</strong>空闲区 1（20, 60KB）、2（150, 30KB）、3（260, 40KB）。A 要 38KB，B 要 48KB。首次适应 / 最佳适应分配 + 画队列。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">首次适应（地址最低、够用）</span>
+<pre>A(38)：空闲区1(60) 够 → 剩 22KB（起始 20+38=58）
+B(48)：22、30、40 都不够 → 分不了
+队列：22KB@58 → 30KB@150 → 40KB@260</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">最佳适应（最小够用）</span>
+<pre>A(38)：够用的有 60、40 → 选最小的 40（空闲区3）→ 剩 2KB（起始 298）
+B(48)：够用的只有 60 → 剩 12KB（起始 20+48=68）
+队列（按地址）：12KB@68 → 30KB@150 → 2KB@298</pre></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">分配后的空闲区队列画出来</span>
+              <svg viewBox="0 0 680 170" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar06q" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+  <text x="10" y="22" font-size="12" font-weight="bold" fill="#2d5a8e">首次适应</text>
+  <text x="30" y="54" font-size="11">Head →</text>
+  <rect x="96" y="34" width="136" height="28" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="164" y="53" text-anchor="middle" font-size="11">22KB @58</text>
+  <line x1="232" y1="48" x2="262" y2="48" stroke="#2d5a8e" marker-end="url(#ar06q)"/>
+  <rect x="266" y="34" width="136" height="28" rx="4" fill="#eafaf1" stroke="#27ae60"/><text x="334" y="53" text-anchor="middle" font-size="11">30KB @150</text>
+  <line x1="402" y1="48" x2="432" y2="48" stroke="#2d5a8e" marker-end="url(#ar06q)"/>
+  <rect x="436" y="34" width="136" height="28" rx="4" fill="#fef5e7" stroke="#e67e22"/><text x="504" y="53" text-anchor="middle" font-size="11">40KB @260</text>
+  <line x1="572" y1="48" x2="600" y2="48" stroke="#2d5a8e" marker-end="url(#ar06q)"/><text x="606" y="53" font-size="11">NULL</text>
+  <text x="10" y="106" font-size="12" font-weight="bold" fill="#2d5a8e">最佳适应</text>
+  <text x="30" y="138" font-size="11">Head →</text>
+  <rect x="96" y="118" width="136" height="28" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="164" y="137" text-anchor="middle" font-size="11">12KB @68</text>
+  <line x1="232" y1="132" x2="262" y2="132" stroke="#2d5a8e" marker-end="url(#ar06q)"/>
+  <rect x="266" y="118" width="136" height="28" rx="4" fill="#eafaf1" stroke="#27ae60"/><text x="334" y="137" text-anchor="middle" font-size="11">30KB @150</text>
+  <line x1="402" y1="132" x2="432" y2="132" stroke="#2d5a8e" marker-end="url(#ar06q)"/>
+  <rect x="436" y="118" width="136" height="28" rx="4" fill="#fef5e7" stroke="#e67e22"/><text x="504" y="137" text-anchor="middle" font-size="11">2KB @298</text>
+  <line x1="572" y1="132" x2="600" y2="132" stroke="#2d5a8e" marker-end="url(#ar06q)"/><text x="606" y="137" font-size="11">NULL</text>
+</svg></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2026-3">
+      <h2>2026 三、进程调度（12 分）</h2>
+      <div class="example-box">
+        <span class="ex-tag">第三题</span>
+        <p><strong>题目：</strong>优先数（越大越高）：P1（0 到，运行 4，优先数 1）、P2（2 到，8，4）、P3（8 到，2，5）。非抢占式 / 抢占式：画状态变迁图 + 时间轴。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">状态变迁图</span>
+<svg viewBox="0 0 680 155" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar05s3" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+  <ellipse cx="95" cy="72" rx="58" ry="26" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/><text x="95" y="77" text-anchor="middle" font-size="13">就绪</text>
+  <ellipse cx="340" cy="72" rx="58" ry="26" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/><text x="340" y="77" text-anchor="middle" font-size="13">运行</text>
+  <ellipse cx="585" cy="72" rx="58" ry="26" fill="#fef5e7" stroke="#e67e22" stroke-width="1.5"/><text x="585" y="77" text-anchor="middle" font-size="13">等待</text>
+  <ellipse cx="340" cy="135" rx="44" ry="16" fill="#f0ede6" stroke="#4a4a6a" stroke-width="1.2"/><text x="340" y="140" text-anchor="middle" font-size="12">完成</text>
+  <line x1="153" y1="62" x2="280" y2="62" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="216" y="54" text-anchor="middle" font-size="11" fill="#2d5a8e">调度</text>
+  <line x1="280" y1="84" x2="153" y2="84" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="216" y="102" text-anchor="middle" font-size="11" fill="#2d5a8e">时间片到 / 被抢占</text>
+  <line x1="398" y1="62" x2="525" y2="62" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="461" y="54" text-anchor="middle" font-size="11" fill="#2d5a8e">请求 I/O</text>
+  <line x1="525" y1="84" x2="398" y2="84" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="461" y="102" text-anchor="middle" font-size="11" fill="#2d5a8e">I/O 完成</text>
+  <line x1="340" y1="98" x2="340" y2="118" stroke="#4a4a6a" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="348" y="113" font-size="11" fill="#4a4a6a">结束</text>
+</svg></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">非抢占</span>
+              <p>0：P1 运行；2：P2 到（4&gt;1）但非抢占 → 等；4：P1 结束 → P2（4-12）；8：P3 到（5&gt;4）但非抢占 → 等；12：P2 结束 → P3（12-14）。</p>
+<svg viewBox="0 0 680 80" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:6px">
+                <rect x="60" y="16" width="166" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="143" y="35" text-anchor="middle" font-size="12">P1</text>
+                <rect x="226" y="16" width="331" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="391" y="35" text-anchor="middle" font-size="12">P2</text>
+                <rect x="557" y="16" width="83" height="28" fill="#fef5e7" stroke="#e67e22"/><text x="598" y="35" text-anchor="middle" font-size="12">P3</text>
+                <text x="60" y="62" font-size="11" text-anchor="middle">0</text>
+                <text x="226" y="62" font-size="11" text-anchor="middle">4</text>
+                <text x="557" y="62" font-size="11" text-anchor="middle">12</text>
+                <text x="640" y="62" font-size="11" text-anchor="middle">14</text>
+              </svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 10-2 2026 第三题非抢占时间轴</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">抢占</span>
+              <p>0：P1（0-2）；2：P2 到（4&gt;1）→ 抢占，P2（2-8）；8：P3 到（5&gt;4）→ 抢占，P3（8-10）结束；10：就绪里 P1(1)、P2(4) → 选 P2（剩 2，10-12）；12：P1（剩 2，12-14）。</p>
+<svg viewBox="0 0 680 80" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:6px">
+                <rect x="60" y="16" width="83" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="101" y="35" text-anchor="middle" font-size="12">P1</text>
+                <rect x="143" y="16" width="248" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="267" y="35" text-anchor="middle" font-size="12">P2</text>
+                <rect x="391" y="16" width="83" height="28" fill="#fef5e7" stroke="#e67e22"/><text x="432" y="35" text-anchor="middle" font-size="12">P3</text>
+                <rect x="474" y="16" width="83" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="515" y="35" text-anchor="middle" font-size="12">P2</text>
+                <rect x="557" y="16" width="83" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="598" y="35" text-anchor="middle" font-size="12">P1</text>
+                <text x="60" y="62" font-size="11" text-anchor="middle">0</text>
+                <text x="143" y="62" font-size="11" text-anchor="middle">2</text>
+                <text x="391" y="62" font-size="11" text-anchor="middle">8</text>
+                <text x="474" y="62" font-size="11" text-anchor="middle">10</text>
+                <text x="557" y="62" font-size="11" text-anchor="middle">12</text>
+                <text x="640" y="62" font-size="11" text-anchor="middle">14</text>
+              </svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 10-3 2026 第三题抢占时间轴</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2026-4">
+      <h2>2026 四、PV（10 分）</h2>
+      <div class="example-box">
+        <span class="ex-tag">第四题</span>
+        <p><strong>题目：</strong>A、B 对文件 F 写，C 对 F 读。F 不允许同时写或读写；C 必须等 A、B 都写完才能读。用 PV 描述。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">信号灯</span>
+<pre>semaphore mutex = 1;   // 互斥访问文件 F（写-写、读-写都互斥）
+semaphore doneA = 0;   // A 写完了
+semaphore doneB = 0;   // B 写完了</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">三个进程</span>
+<pre>A: P(mutex); 写文件; V(mutex); V(doneA);
+B: P(mutex); 写文件; V(mutex); V(doneB);
+C: P(doneA); P(doneB); P(mutex); 读文件; V(mutex);</pre></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">为什么 C 先等再抢锁</span>
+              <p>C 必须先 P(doneA)、P(doneB) 等 A、B 都写完，再 P(mutex) 抢互斥。如果先 P(mutex) 再等，C 可能拿着锁等 A/B 写 → 死锁。</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2026-5">
+      <h2>2026 五、请求分页（14 分）</h2>
+      <div class="example-box">
+        <span class="ex-tag">第五题</span>
+        <p><strong>题目：</strong>页面 4KB，访存 100ns，缺页处理 10<sup>8</sup> ns，内存块 2 个，LRU。页表：页 0→块 25H（中断位 0）、页 1→无（1）、页 2→块 1AH（0）。访问 2362H、1565H：物理地址 + 访问时间。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">拆地址</span>
+              <p>4KB = 2¹² → 低 12 位（十六进制 3 位）是页内偏移，高位是页号。</p>
+<pre>2362H → 页号 2，偏移 362H
+1565H → 页号 1，偏移 565H</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">2362H 查页表</span>
+              <p>页 2 → 块 1AH，中断位 0（在内存）→ 物理地址 = 1A000H + 362H = <strong>1A362H</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">1565H 缺页</span>
+              <p>页 1 中断位 1 → 缺页。内存只有 2 块（页 0 在 25H、页 2 在 1AH），满了 → LRU：刚访问过页 2，页 0 最久没用 → 淘汰页 0（块 25H）→ 页 1 放进 25H → 物理地址 = 25000H + 565H = <strong>25565H</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">4</span><div class="step-content"><span class="kp">访问时间</span>
+              <p>2362H：查页表 100 + 读数据 100 = 200ns。<br>
+              1565H：缺页处理 10⁸ + 重新执行（100+100）= 10⁸ + 200ns。<br>
+              总 = 200 + 10⁸ + 200 = <strong>10⁸ + 400 ns</strong>。</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2026-6">
+      <h2>2026 六、文件系统（16 分）</h2>
+      <div class="example-box">
+        <span class="ex-tag">第六题</span>
+        <p><strong>题目：</strong>盘块 4KB，块号 4B，目录连续、每目录 4 块，根目录首块号已知；目录项 64B（普通文件 36B 放索引结构）；二级索引：0-6 直接、7 一级、8 二级。(1) 每目录最多多少文件？单文件最大？(2) 打开 /hust/computer/os/1.mp4 最多 / 最少访问多少次磁盘块？(3) 文件 4137KB，读最后 2KB 要访问多少次？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">(1) 文件数 + 最大文件</span>
+<pre>目录大小 = 4 × 4KB = 16KB → 16384 / 64 = 256 个目录项 → 256 个文件
+每块地址项 = 4KB / 4B = 1024
+最大 = 7×4 + 1024×4 + 1024²×4 = 28 + 4096 + 4,194,304 = 4,198,428 KB</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(2) 打开文件次数</span>
+<pre>路径 4 级目录（根 → hust → computer → os），每目录 4 块
+最少：每级 1 块就找到 → 4 × 1 = 4 次
+最多：每级翻到第 4 块 → 4 × 4 = 16 次</pre></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">(3) 读最后 2KB</span>
+<pre>4137KB = 直接 28KB + 一级 4096KB + 二级 13KB
+最后 2KB 在二级索引的数据块里：
+二级索引块（1 次）→ 一级索引块（1 次）→ 数据块（1 次）= 3 次</pre></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2026-7">
+      <h2>2026 七、PV 死锁找错（14 分）</h2>
+      <div class="example-box">
+        <span class="ex-tag">第七题</span>
+        <p><strong>题目：</strong>P 输入、Q 取负数算绝对值放回、R 取数打印；缓冲区 1。s1=1（空）、s2=0（负数）、s3=0（非负）。(1) 输入 1,-2,3，R 打印顺序有几种？(2) 为什么可能死锁？举例。(3) 给无死锁方案。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">(1) 打印顺序</span>
+              <p>1 先打印。2 和 3 谁先进缓冲区谁先被打印 → <strong>两种：1,2,3 和 1,3,2</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(2) 死锁原因</span>
+              <p>Q 取出负数后先 V(s1) 让出缓冲区，再去算绝对值，算完还要 P(s1) 才能放回——这期间 P 可以再塞一个负数进来。之后 Q 等 s1、R 等 s3、P 也等 s1 → 循环等待 → 死锁。<br>
+              例子：输入 -2, -3。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">(3) 无死锁方案</span>
+              <p>Q 取出到放回期间不释放 s1（去掉 Q 的 V(s1) 和第二次 P(s1)）：</p>
+<pre>P: 输入a; P(s1); 放入; if(a&gt;=0) V(s3); else V(s2);
+Q: P(s2); 取出b; 算绝对值; 放入; V(s3);
+R: P(s3); 取c; V(s1); 打印c;</pre></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="e2025">
+      <h2>📋 2025-01-05 卷 · 结构（7 题）</h2>
+      <table>
+        <tr><th>题</th><th>内容</th><th>看哪篇</th></tr>
+        <tr><td>1</td><td>多道程序 CPU 利用率（画运行图）</td><td>01</td></tr>
+        <tr><td>2</td><td>PV 缓冲区奇偶</td><td>03</td></tr>
+        <tr><td>3</td><td>银行家</td><td>04</td></tr>
+        <tr><td>4</td><td>动态分区分配判定</td><td>06</td></tr>
+        <tr><td>5</td><td>多级页表</td><td>06</td></tr>
+        <tr><td>6</td><td>单缓冲区时间 + PV</td><td>07</td></tr>
+        <tr><td>7</td><td>文件索引节点</td><td>08</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="q2025-1">
+      <h2>2025 第 1 题 · 多道程序 CPU 利用率</h2>
+      <div class="example-box">
+        <span class="ex-tag">第 1 题</span>
+        <p><strong>题目：</strong>A：算 50ms → 输入 80ms → 算 100ms；B：算 50ms → 打印 100ms → 算 50ms；A 先拿到 CPU。(1) 画图 (2) CPU 空闲时段 (3) 利用率。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+<svg viewBox="0 0 680 178" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <text x="6" y="38" font-size="11" fill="#1a1a2e">CPU</text>
+  <text x="6" y="83" font-size="11" fill="#1a1a2e">输入机</text>
+  <text x="6" y="128" font-size="11" fill="#1a1a2e">打印机</text>
+  <rect x="50" y="16" width="102.5" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="101" y="35" text-anchor="middle" font-size="11">A 计算 50</text>
+  <rect x="152.5" y="16" width="102.5" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="204" y="35" text-anchor="middle" font-size="11">B 计算 50</text>
+  <rect x="255" y="16" width="61.5" height="28" fill="#fdecea" stroke="#c0392b" stroke-dasharray="4,2"/><text x="286" y="35" text-anchor="middle" font-size="10" fill="#c0392b">空闲 30</text>
+  <rect x="316.5" y="16" width="205" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="419" y="35" text-anchor="middle" font-size="11">A 计算 100</text>
+  <rect x="521.5" y="16" width="102.5" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="573" y="35" text-anchor="middle" font-size="11">B 计算 50</text>
+  <rect x="152.5" y="61" width="164" height="28" fill="#fef5e7" stroke="#e67e22"/><text x="234" y="80" text-anchor="middle" font-size="11">A 输入 80（50~130）</text>
+  <rect x="255" y="106" width="205" height="28" fill="#f4ecf7" stroke="#6c3483"/><text x="357" y="125" text-anchor="middle" font-size="11">B 打印 100（100~200）</text>
+  <line x1="50" y1="148" x2="624" y2="148" stroke="#4a4a6a"/>
+  <text x="50" y="166" text-anchor="middle" font-size="10">0</text>
+  <text x="152.5" y="166" text-anchor="middle" font-size="10">50</text>
+  <text x="255" y="166" text-anchor="middle" font-size="10">100</text>
+  <text x="316.5" y="166" text-anchor="middle" font-size="10">130</text>
+  <text x="460" y="166" text-anchor="middle" font-size="10">200</text>
+  <text x="521.5" y="166" text-anchor="middle" font-size="10">230</text>
+  <text x="624" y="166" text-anchor="middle" font-size="10">280ms</text>
+</svg>
+            <p>CPU：A(0-50) → B(50-100) → 空闲(100-130) → A(130-230) → B(230-280)；输入机 A(50-130)；打印机 B(100-200)。<br>
+            空闲 100–130ms（30ms）；忙碌 250 / 总 280 → CPU 利用率 <strong>89.3%</strong>；吞吐量 = 2 个作业 ÷ 0.28s ≈ <strong>7.14 作业/秒</strong>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2025-2">
+      <h2>2025 第 2 题 · PV 奇偶缓冲</h2>
+      <div class="example-box">
+        <span class="ex-tag">第 2 题</span>
+        <p><strong>题目：</strong>缓冲区 N，P1/P2 生成随机正整数放入；P3 取奇数、P4 取偶数。PV 描述。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+<pre>semaphore mutex=1, empty=N, odd=0, even=0;
+P1/P2: x=gen(); P(empty); P(mutex); put(x);
+        if(x%2) V(odd); else V(even); V(mutex);
+P3: P(odd);  P(mutex); getodd();  V(mutex); V(empty);
+P4: P(even); P(mutex); geteven(); V(mutex); V(empty);</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2025-3">
+      <h2>2025 第 3 题 · 银行家</h2>
+      <div class="example-box">
+        <span class="ex-tag">第 3 题</span>
+        <p><strong>题目：</strong>10 资源，A/B/C 最大 9/5/6，已分配 2/3/2。(1) 安全？(2) A、C 先后各申请 1 个，能否满足？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>Available=3；Need：A=7、B=2、C=4。(1) 3→B→6→C→8→A：<strong>安全，B→C→A</strong>。<br>
+            (2) A 申请 1：试分配 Available=2 → B→5→C→7→A → <strong>A 可满足</strong>；再给 C 申请 1：Available=1，谁都跑不完 → <strong>C 不可满足</strong>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2025-4">
+      <h2>2025 第 4 题 · 分区分配判定</h2>
+      <div class="example-box">
+        <span class="ex-tag">第 4 题</span>
+        <p><strong>题目：</strong>空闲区 15、5、25、56KB，依次分配 5、15、35KB 后剩 25KB 和 21KB。是哪种算法？画队列。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>首次适应 → 10,5,10,21（不符）；最坏适应 → 15,5,25,1（不符）；最佳适应 → 5→5、15→15、35→56 剩 21 → 剩 25、21（符合）。<br>
+            <strong>最佳适应</strong>；队列：Head → [25KB] → [21KB] → NULL。</p>
+            <svg viewBox="0 0 680 112" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar06q2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+  <text x="10" y="24" font-size="12" font-weight="bold" fill="#2d5a8e">最佳适应分配过程：5→5 用完、15→15 用完、35→56 剩 21</text>
+  <text x="30" y="76" font-size="11">Head →</text>
+  <rect x="96" y="56" width="150" height="30" rx="4" fill="#e8f0fa" stroke="#2d5a8e"/><text x="171" y="76" text-anchor="middle" font-size="12">25KB</text>
+  <line x1="246" y1="71" x2="276" y2="71" stroke="#2d5a8e" marker-end="url(#ar06q2)"/>
+  <rect x="280" y="56" width="150" height="30" rx="4" fill="#eafaf1" stroke="#27ae60"/><text x="355" y="76" text-anchor="middle" font-size="12">21KB</text>
+  <line x1="430" y1="71" x2="460" y2="71" stroke="#2d5a8e" marker-end="url(#ar06q2)"/>
+  <text x="466" y="76" font-size="11">NULL</text>
+</svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2025-5">
+      <h2>2025 第 5 题 · 多级页表</h2>
+      <div class="example-box">
+        <span class="ex-tag">第 5 题</span>
+        <p><strong>题目：</strong>地址 20 位，页表项 2B。单页 2KB / 1KB：最少几级？每级几位？几次访存？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>2KB：偏移 11 位 → 虚页号 9 位；单页能装 2KB/2B = 2¹⁰ 项 → 单级 10 位 → 9 ≤ 10 → <strong>1 级</strong>，9 位，访存 2 次。<br>
+            1KB：偏移 10 位 → 虚页号 10 位；单页能装 1KB/2B = 2⁹ 项 → 单级 9 位 → 10 &gt; 9 → <strong>2 级</strong>（地址高位起：一级页目录 1 位 + 二级页表 9 位 + 偏移 10 位 = 20 位），访存 3 次。</p>
+            <div class="tip"><strong>为什么 2KB 只要 1 级、1KB 却要 2 级：</strong>页面缩小一半，一页能装的页表项就从 2¹⁰ 减半成 2⁹，单级能覆盖的位数从 10 位降到 9 位。逐位拆分与查表链见 <a href="06_第7章_主存管理.html#multi">06 讲义 7.4 图解</a>。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2025-6">
+      <h2>2025 第 6 题 · 单缓冲时间 + PV</h2>
+      <div class="example-box">
+        <span class="ex-tag">第 6 题</span>
+        <p><strong>题目：</strong>单缓冲区：写 100ms、读 5ms、分析 90ms。(1) 两个数据块分析完最短多久？(2) PV。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>(1) 0-100 写块1；100-105 读块1；105-195 分析块1 ‖ 105-205 写块2；205-210 读块2；210-300 分析块2 → <strong>300ms</strong>（= 100+5+max(90,100)+5+90）。<br>
+            (2) empty=1、full=0：Input：P(empty) 写 V(full)；System：P(full) 读 V(empty) 分析。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="q2025-7">
+      <h2>2025 第 7 题 · 文件索引节点</h2>
+      <div class="example-box">
+        <span class="ex-tag">第 7 题</span>
+        <p><strong>题目：</strong>簇 4KB，i 节点 64B，11 地址项（8 直接 + 1/2/3 级），地址项 4B。(1) 最大文件表达式？(2) 图片 5600B，1M 索引簇 + 512M 数据簇，最多几张？(3) F1 6KB、F2 40KB 寻址最后簇时间相同吗？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>(1) 每块 1024 项 → <strong>(8 + 1024 + 1024² + 1024³) × 4KB</strong>。<br>
+            (2) 图片占 2 个数据簇；数据簇限 256M 张，i 节点限 1M×64 = 64M 张 → <strong>64M 张</strong>。<br>
+            (3) <strong>不同</strong>：F2 的最后一个簇在一级索引里，要多读一次索引块。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="takeaway">
+      <h2>🧠 两套卷告诉我们的</h2>
+      <div class="key">
+        <strong>必考的 8 块：</strong>银行家、PV、请求分页、文件系统、进程调度、动态分区、磁盘调度、简答（Spooling / 系统调用）。两套卷都出现了，占了绝大部分分。
+      </div>
+      <div class="tip"><strong>练习建议：</strong>先遮住答案做 2026 卷，对完答案把错题回到对应讲义重做；再做 2025 卷，重点看 1、6 这类时间轴题。</div>
+    </section>
+
+  
+<div class="pager"><a href="09_实验与近年必考简答.html">← 上一篇：09 简答必背</a><a href="11_考前速通_必背与易错.html">下一篇：11 考前速通 →</a></div>
+</main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>

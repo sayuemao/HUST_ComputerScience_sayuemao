@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第6章 处理机调度 · 详细讲义</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:22px 0 8px;font-size:17px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+.kp{display:inline-block;background:var(--purL);color:var(--pur);font-size:12px;padding:2px 10px;border-radius:12px;font-weight:600;margin-right:6px}
+.sol-step{display:flex;gap:12px;margin:10px 0;padding:10px 14px;background:var(--card);border-left:4px solid var(--acc);border-radius:0 8px 8px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sol-step .step-num{flex-shrink:0;width:26px;height:26px;background:var(--acc);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px}
+.sol-step .step-content{flex:1}
+.example-box{border:1px solid var(--bd);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--card);position:relative}
+.example-box .ex-tag{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:4px;font-weight:600}
+.collapse{margin-top:10px;border:1px dashed var(--bd);border-radius:6px;overflow:hidden;cursor:pointer}
+.collapse-head{padding:8px 14px;background:var(--code);font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
+.collapse .arrow{transition:transform .3s}
+.collapse.open .arrow{transform:rotate(90deg)}
+.collapse-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 14px}
+.collapse.open .collapse-body{max-height:9000px;padding:10px 14px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:10px 14px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:14px;line-height:1.5}
+svg{display:block;margin:10px 0}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📘 第 6 章 处理机调度 · 详细讲义</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+<details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html" class="cur">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html">🚀 11 考前速通</a>
+</details>
+
+    <a href="#roadmap">🗺️ 这章考什么</a>
+    <a href="#levels">6.1 多级调度与作业状态</a>
+    <a href="#metrics">6.2 周转时间公式</a>
+    <a href="#algo">6.3 作业调度算法</a>
+    <a href="#proc">6.4 进程调度</a>
+    <a href="#examples">6.5 真题精讲</a>
+    <a href="#warn">6.6 易错点</a>
+    <a href="#summary">6.7 本章小结</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="roadmap">
+      <h2>🗺️ 这章考什么</h2>
+      <div class="key">
+        2026 年第三题 12 分——优先数调度（非抢占 + 抢占），要画状态变迁图 + 时间轴。另外周转时间、带权周转时间的计算是选择/填空常客。<br>
+        <strong>三个重点：</strong>① 周转时间公式 ② 作业调度算法（FCFS / SJF / HRRN）③ 抢占 vs 非抢占 + 时间轴画法。
+      </div>
+    </section>
+
+    <section class="chapter" id="levels">
+      <h2>6.1 多级调度与作业状态</h2>
+      <p>操作系统调度的「两级」：先选作业进内存（作业调度），再从就绪进程里选一个上 CPU（进程调度）。</p>
+      <svg viewBox="0 0 680 110" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs><marker id="a61" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#4a4a6a"/></marker></defs>
+        <rect x="14" y="30" width="140" height="46" rx="6" fill="#f0ede6" stroke="#999"/>
+        <text x="84" y="50" text-anchor="middle" font-size="12">磁盘上的作业</text>
+        <text x="84" y="66" text-anchor="middle" font-size="10" fill="#4a4a6a">（后备状态）</text>
+        <line x1="154" y1="53" x2="200" y2="53" stroke="#4a4a6a" marker-end="url(#a61)"/>
+        <text x="177" y="40" text-anchor="middle" font-size="11" fill="#2d5a8e">作业调度</text>
+        <rect x="200" y="30" width="160" height="46" rx="6" fill="#e8f0fa" stroke="#2d5a8e"/>
+        <text x="280" y="50" text-anchor="middle" font-size="12">内存里的进程</text>
+        <text x="280" y="66" text-anchor="middle" font-size="10" fill="#4a4a6a">（就绪队列）</text>
+        <line x1="360" y1="53" x2="406" y2="53" stroke="#4a4a6a" marker-end="url(#a61)"/>
+        <text x="383" y="40" text-anchor="middle" font-size="11" fill="#2d5a8e">进程调度</text>
+        <rect x="406" y="30" width="120" height="46" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="466" y="58" text-anchor="middle" font-size="12">CPU</text>
+        <line x1="526" y1="53" x2="572" y2="53" stroke="#4a4a6a" marker-end="url(#a61)"/>
+        <rect x="572" y="30" width="96" height="46" rx="6" fill="#f4ecf7" stroke="#6c3483"/>
+        <text x="620" y="58" text-anchor="middle" font-size="12">完成</text>
+        <text x="340" y="102" text-anchor="middle" font-size="12" fill="#4a4a6a">图 6-1 两级调度：作业调度（宏观）→ 进程调度（微观）</text>
+      </svg>
+      <table>
+        <tr><th>调度</th><th>层级</th><th>管什么</th><th>干什么</th></tr>
+        <tr><td>作业调度（高级调度）</td><td>宏观</td><td>磁盘上的后备作业</td><td>挑作业进内存、分配资源、建进程</td></tr>
+        <tr><td>进程调度（低级调度）</td><td>微观</td><td>内存里的就绪进程</td><td>决定谁用 CPU、用多久</td></tr>
+      </table>
+      <div class="key">
+        <strong>作业的四个状态：</strong>录入（输入到磁盘）→ 后备（在磁盘等）→ 执行（进内存跑）→ 完成（退出、回收资源）。<br>
+        <strong>JCB（作业控制块）：</strong>作业进入系统时创建，是<strong>作业存在的唯一标志</strong>，记着作业的信息、时间、资源需求、状态。
+      </div>
+    </section>
+
+    <section class="chapter" id="metrics">
+      <h2>6.2 调度性能指标（公式 + 计算题，必背）</h2>
+      <div class="tip">老师课件 chapt6 P12 把指标分成两类：<strong>面向用户</strong>＝周转时间、响应时间、截止时间；<strong>面向系统</strong>＝吞吐量、利用率、设备的均衡利用。</div>
+
+      <h3>一、面向用户：周转时间、带权周转时间、响应时间</h3>
+      <div class="routine">
+<pre>周转时间     t_i = 完成时间 t_ci − 提交时间 t_si     （作业在系统中一共待了多久）
+带权周转时间    = 周转时间 ÷ 实际运行时间             （等了多久相对于干了多久）
+平均周转时间    = Σt_i ÷ n
+平均带权周转时间 = Σ(带权周转时间_i) ÷ n
+等待时间        = 周转时间 − 实际运行时间（作业级）；进程级＝在就绪队列等待的总时长
+响应时间        = 提交时间 → 第一次获得 CPU（第一次被响应）的时间
+  ★ 简单循环轮转 RR：n 个进程、时间片 q → 响应时间 t = n × q（课件 P32：q = t / n）
+  ★ 特别注意：响应时间 ≠ 周转时间！2019-2020 A 五原卷答案把两者混用了，见 6.4 节辨析</pre>
+      </div>
+      <div class="tip">带权周转时间 = 1 表示「提交即执行、一秒没等」；数值越大说明等得越久。</div>
+
+      <h3>二、面向系统：吞吐量与资源利用率（计算题常客）</h3>
+      <div class="routine">
+<pre>吞吐量（吞吐率） = 单位时间内完成的作业数 = 完成作业总数 ÷ 总经过时间
+  例：280ms 内完成 A、B 两个作业 → 吞吐量 = 2 ÷ 0.28s ≈ 7.14 作业/秒
+  在 I/O 与缓冲题中，「吞吐量」就是整体数据处理速度：
+    单缓冲 xy/(x+y) 卡片/秒；双缓冲 min(x,y) 卡片/秒（见 07 讲义 8.6 真题 3）
+
+资源利用率    = 资源实际工作时间 ÷ 总经过时间 × 100%
+CPU 利用率    = CPU 忙碌（计算）时间 ÷ 总经过时间 × 100%
+设备利用率    = 设备实际工作时间 ÷ 总经过时间 × 100%
+  ★ 总经过时间：从第一个进程开始占用 CPU 到最后一个进程运行结束（中间的 I/O 等待、CPU 空闲都算在内）
+  ★ CPU 忙碌时间：只算各进程的计算段，I/O 传送时间不算 CPU 工作时间</pre>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2025 第 1 题 · CPU 利用率 + 吞吐量（完整计算）</span>
+        <p><strong>题目：</strong>进程 A：计算 50ms → 输入 80ms → 计算 100ms；进程 B：计算 50ms → 打印 100ms → 计算 50ms。A 先拿到 CPU（0 时刻）。(1) 画运行图 (2) CPU 空闲时段 (3) 求 CPU 利用率 (4) 求系统吞吐量。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">排时间轴（CPU 与 I/O 并行）</span>
+              <svg viewBox="0 0 680 178" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <text x="6" y="38" font-size="11" fill="#1a1a2e">CPU</text>
+  <text x="6" y="83" font-size="11" fill="#1a1a2e">输入机</text>
+  <text x="6" y="128" font-size="11" fill="#1a1a2e">打印机</text>
+  <rect x="50" y="16" width="102.5" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="101" y="35" text-anchor="middle" font-size="11">A 计算 50</text>
+  <rect x="152.5" y="16" width="102.5" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="204" y="35" text-anchor="middle" font-size="11">B 计算 50</text>
+  <rect x="255" y="16" width="61.5" height="28" fill="#fdecea" stroke="#c0392b" stroke-dasharray="4,2"/><text x="286" y="35" text-anchor="middle" font-size="10" fill="#c0392b">空闲 30</text>
+  <rect x="316.5" y="16" width="205" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="419" y="35" text-anchor="middle" font-size="11">A 计算 100</text>
+  <rect x="521.5" y="16" width="102.5" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="573" y="35" text-anchor="middle" font-size="11">B 计算 50</text>
+  <rect x="152.5" y="61" width="164" height="28" fill="#fef5e7" stroke="#e67e22"/><text x="234" y="80" text-anchor="middle" font-size="11">A 输入 80（50~130）</text>
+  <rect x="255" y="106" width="205" height="28" fill="#f4ecf7" stroke="#6c3483"/><text x="357" y="125" text-anchor="middle" font-size="11">B 打印 100（100~200）</text>
+  <line x1="50" y1="148" x2="624" y2="148" stroke="#4a4a6a"/>
+  <text x="50" y="166" text-anchor="middle" font-size="10">0</text>
+  <text x="152.5" y="166" text-anchor="middle" font-size="10">50</text>
+  <text x="255" y="166" text-anchor="middle" font-size="10">100</text>
+  <text x="316.5" y="166" text-anchor="middle" font-size="10">130</text>
+  <text x="460" y="166" text-anchor="middle" font-size="10">200</text>
+  <text x="521.5" y="166" text-anchor="middle" font-size="10">230</text>
+  <text x="624" y="166" text-anchor="middle" font-size="10">280ms</text>
+</svg>
+              <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 6-2 2025 第 1 题 CPU / 输入机 / 打印机运行图</p>
+<pre>0~50   CPU 跑 A 计算       50~130 输入机跑 A 输入（80ms）
+50~100 CPU 跑 B 计算       100~200 打印机跑 B 打印（100ms）
+100~130 CPU 空闲（A、B 都在等 I/O）
+130~230 CPU 跑 A 计算 100ms；230~280 CPU 跑 B 计算 50ms → 280ms 全部结束</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">CPU 利用率</span>
+<pre>CPU 忙碌 = 50 + 50 + 100 + 50 = 250ms
+总经过时间 = 280ms（到最后一个进程 B 结束）
+CPU 利用率 = 250 ÷ 280 × 100% ≈ 89.3%
+（CPU 空闲 = 100~130ms 共 30ms，校验：30/280 ≈ 10.7%，与 89.3% 相加为 100%）</pre></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">吞吐量</span>
+<pre>280ms = 0.28s 内完成了 A、B 共 2 个作业
+吞吐量 = 2 个作业 ÷ 0.28s ≈ 7.14 作业/秒</pre>
+              <div class="key">CPU 利用率 ≈ <strong>89.3%</strong>；吞吐量 ≈ <strong>7.14 作业/秒</strong>；CPU 空闲 100~130ms。</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="algo">
+      <h2>6.3 作业调度算法</h2>
+      <table>
+        <tr><th>算法</th><th>规则</th><th>特点</th></tr>
+        <tr><td>先来先服务 FCFS</td><td>谁先提交先服务谁</td><td>简单公平；长作业会拖累短作业</td></tr>
+        <tr><td>短作业优先 SJF</td><td>挑估计运行时间最短的</td><td>吞吐量高；长作业可能饿死</td></tr>
+        <tr><td>响应比高者优先 HRRN</td><td>响应比 = 1 + 等待时间 ÷ 执行时间，选最高</td><td>折中，兼顾长短；要算，麻烦</td></tr>
+        <tr><td>优先数调度</td><td>按优先数高低</td><td>看题目约定（越大还是越小）</td></tr>
+        <tr><td>均衡调度</td><td>看各类资源负载</td><td>理想化，实现复杂</td></tr>
+      </table>
+
+      <div class="example-box">
+        <span class="ex-tag">教材例题</span>
+        <p><strong>题目：</strong>4 个作业：作业4（9.50 到，0.20）、作业1（10.00 到，2.00）、作业2（10.10 到，1.00）、作业3（10.25 到，0.25）。分别用 FCFS 和 SJF 调度，算平均周转时间和平均带权周转时间。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">FCFS（按到达先后）</span>
+<pre>作业4: 9.50-9.70   周转 0.20   带权 0.20/0.20 = 1.00
+作业1: 10.00-12.00 周转 2.00   带权 2.00/2.00 = 1.00
+作业2: 12.00-13.00 周转 2.90   带权 2.90/1.00 = 2.90
+作业3: 13.00-13.25 周转 3.00   带权 3.00/0.25 = 12.00
+平均周转 = (0.20+2.00+2.90+3.00)/4 = 2.025
+平均带权周转 = (1+1+2.9+12)/4 = 4.225</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">SJF</span>
+<pre>作业4: 9.50-9.70   周转 0.20  带权 1.00
+作业1: 10.00-12.00 周转 2.00  带权 1.00
+（12.00 时已到的有作业2、作业3，作业3 运行 0.25 最短 → 先做作业3）
+作业3: 12.00-12.25 周转 2.00  带权 8.00
+作业2: 12.25-13.25 周转 3.15  带权 3.15
+平均周转 = (0.20+2.00+2.00+3.15)/4 = 1.8375
+平均带权周转 = (1+1+8+3.15)/4 = 3.2875</pre></div></div>
+            <div class="key">SJF 的两个平均值都比 FCFS 小（短作业优先的好处）。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="proc">
+      <h2>6.4 进程调度</h2>
+      <table>
+        <tr><th>方式</th><th>规则</th><th>优缺点</th></tr>
+        <tr><td><strong>非抢占</strong>（非剥夺）</td><td>进程拿到 CPU 就一直跑，跑完或阻塞才让出来</td><td>简单、开销小；紧急任务等不了</td></tr>
+        <tr><td><strong>抢占</strong>（剥夺）</td><td>来了更高优先级的进程，立刻暂停当前进程，把 CPU 给它</td><td>响应快；切换开销大</td></tr>
+      </table>
+      <table>
+        <tr><th>算法</th><th>规则</th></tr>
+        <tr><td>优先数调度</td><td>选优先数最高（或最低，看题目）的就绪进程；<strong>静态</strong>优先数（创建时定，不变）/ <strong>动态</strong>优先数（运行中调整：CPU 超时降级、I/O 完成升级、等待久升级）</td></tr>
+        <tr><td>循环轮转 RR</td><td>CPU 分时间片 q，用完排到队尾；响应时间 T = N × q（N 是进程数）</td></tr>
+        <tr><td>多级反馈队列</td><td>多个队列（优先级、时间片不同），进程在队列间移动：I/O 密集型进高优先队列，CPU 密集型进低优先队列</td></tr>
+      </table>
+      <div class="key">
+        <strong>状态变迁图（要会画）：</strong>就绪 ──调度──▶ 运行；运行 ──时间片到 / 被抢占──▶ 就绪；运行 ──请求 I/O──▶ 等待 ──I/O 完成──▶ 就绪；运行 ──结束──▶ 完成。
+      </div>
+    
+      <h3>📜 经典进程调度真题精讲（2 道，全部展开）</h3>
+
+      <!-- 真题 1 -->
+      <div class="example-box">
+        <span class="ex-tag">2019-2020 A 卷 第五题（12 分）</span>
+        <p><strong>题目：</strong>某分时系统的进程状态变迁图如下（采用剥夺调度方式），系统将就绪进程分为两类，采用优先级与时间片轮转相结合的调度算法。现有三个进程 A、B、C 依次进入低优先就绪队列：A 的运行轨迹为「计算 50ms → 打印信息 100ms → 再计算 50ms」；B 为「计算 50ms → 输入数据 80ms → 再计算 100ms」；C 为「计算 300ms，结束」。回答：<br>
+        (1) 变迁 2→5 是否会发生？说明原因。（2 分）<br>
+        (2) 在下面的时间轴上画出进程 A、B、C 占用 CPU 的时间轨迹。（6 分）<br>
+        (3) 计算出进程 A、B、C 的响应时间。（4 分）</p>
+        <svg viewBox="0 0 680 230" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+          <defs><marker id="ar05" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+          <ellipse cx="340" cy="42" rx="52" ry="24" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/><text x="340" y="47" text-anchor="middle" font-size="14">运行</text>
+          <ellipse cx="112" cy="128" rx="64" ry="26" fill="#fef5e7" stroke="#e67e22" stroke-width="1.5"/><text x="112" y="124" text-anchor="middle" font-size="13">低优先</text><text x="112" y="140" text-anchor="middle" font-size="13">就绪</text>
+          <ellipse cx="340" cy="196" rx="64" ry="26" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/><text x="340" y="192" text-anchor="middle" font-size="13">高优先</text><text x="340" y="208" text-anchor="middle" font-size="13">就绪</text>
+          <ellipse cx="574" cy="128" rx="70" ry="26" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/><text x="574" y="124" text-anchor="middle" font-size="13">因 I/O</text><text x="574" y="140" text-anchor="middle" font-size="13">而阻塞</text>
+          <line x1="390" y1="56" x2="540" y2="109" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05)"/><text x="476" y="72" font-size="13" fill="#2d5a8e">1</text>
+          <line x1="530" y1="142" x2="396" y2="184" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05)"/><text x="474" y="172" font-size="13" fill="#2d5a8e">2</text>
+          <line x1="340" y1="170" x2="340" y2="68" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05)"/><text x="352" y="124" font-size="13" fill="#2d5a8e">3（100ms）</text>
+          <line x1="176" y1="120" x2="289" y2="56" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05)"/><text x="196" y="82" font-size="13" fill="#2d5a8e">4（200ms）</text>
+          <line x1="293" y1="48" x2="172" y2="111" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05)"/><text x="218" y="56" font-size="13" fill="#2d5a8e">5</text>
+        </svg>
+        <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 6-3 2019-2020 A 卷原图：高优先时间片 100ms、低优先时间片 200ms</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">(1) 变迁 2→5 会发生</span>
+              <p>先看每个编号的含义：<code>1</code> = 运行进程请求 I/O 进入阻塞；<code>2</code> = I/O 完成，进程被唤醒进入<strong>高优先就绪队列</strong>；<code>4</code> = CPU 空闲且高优先队列为空，从低优先就绪队列调度（时间片 200ms）；<code>5</code> = 正在运行的低优先进程被<strong>剥夺</strong>，退回低优先就绪队列。</p>
+              <p>所以：当变迁 2 发生（有进程 I/O 完成、带着高优先级回来），而此刻 CPU 上正跑着一个由变迁 4 调度的低优先进程时，<strong>剥夺调度</strong>会立即把高优先进程送上 CPU，低优先进程被挤回低优先就绪队列 —— 这正是变迁 5。因此「2 之后紧接着发生 5」完全可能。</p>
+              <div class="key">(1) <strong>会发生</strong>：剥夺调度下，变迁 2 产生了一个高优先就绪进程；若当前运行的低优先进程尚未用完 200ms 时间片，它会被剥夺并退回低优先就绪队列（变迁 5）。</div></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(2) 逐步排时间轴（同时盯住 CPU 和 I/O 设备）</span>
+              <table>
+                <tr><th>时段</th><th>CPU 在干什么</th><th>同时在进行的 I/O / 队列变化</th></tr>
+                <tr><td>0~50ms</td><td><strong>A 计算 50ms</strong></td><td>B、C 在低优先就绪排队</td></tr>
+                <tr><td>50~100ms</td><td><strong>B 计算 50ms</strong></td><td>A 打印 50~150ms（阻塞 100ms）；C 仍在低优先就绪</td></tr>
+                <tr><td>100~150ms</td><td><strong>C 计算 50ms</strong></td><td>B 输入 100~180ms（阻塞 80ms）；150ms 时 A 打印完 → 变迁 2 进高优先就绪 → 触发变迁 5 剥夺 C（C 已算 50ms，还差 250ms）</td></tr>
+                <tr><td>150~200ms</td><td><strong>A 计算 50ms</strong></td><td>A 经变迁 3 运行，200ms 时 A 结束</td></tr>
+                <tr><td>200~300ms</td><td><strong>B 计算 100ms</strong></td><td>B 在 180ms 输入完 → 进高优先就绪；A 结束后 B 被调度，300ms 时 B 结束</td></tr>
+                <tr><td>300~550ms</td><td><strong>C 计算剩余 250ms</strong></td><td>高优先队列已空，C 经变迁 4 回到 CPU，550ms 时 C 结束</td></tr>
+              </table>
+<svg viewBox="0 0 680 180" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar05ax" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#4a4a6a"/></marker></defs>
+  <text x="6" y="37" font-size="11" fill="#1a1a2e">CPU</text>
+  <text x="6" y="82" font-size="11" fill="#1a1a2e">A 打印</text>
+  <text x="6" y="127" font-size="11" fill="#1a1a2e">B 输入</text>
+  <g font-size="10" text-anchor="middle" fill="#1a1a2e">
+    <rect x="40" y="16" width="53" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="66" y="34">A 算50</text>
+    <rect x="93" y="16" width="53" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="119" y="34">B 算50</text>
+    <rect x="146" y="16" width="53" height="28" fill="#fef5e7" stroke="#e67e22"/><text x="172" y="34">C 算50</text>
+    <rect x="199" y="16" width="53" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="225" y="34">A 算50</text>
+    <rect x="252" y="16" width="106" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="305" y="34">B 算100</text>
+    <rect x="358" y="16" width="265" height="28" fill="#fef5e7" stroke="#e67e22"/><text x="490" y="34">C 算剩余 250</text>
+    <rect x="93" y="61" width="106" height="28" fill="#f4ecf7" stroke="#6c3483"/><text x="146" y="79">A 打印 100ms</text>
+    <rect x="146" y="106" width="85" height="28" fill="#fdecea" stroke="#c0392b"/><text x="188" y="124">B 输入 80ms</text>
+  </g>
+  <line x1="199" y1="10" x2="199" y2="148" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="203" y="13" font-size="10" fill="#c0392b">150ms：A 打印完，剥夺 C</text>
+  <line x1="40" y1="148" x2="645" y2="148" stroke="#4a4a6a" marker-end="url(#ar05ax)"/>
+  <g font-size="10" text-anchor="middle">
+    <text x="40" y="166">0</text><text x="93" y="166">50</text><text x="146" y="166">100</text>
+    <text x="199" y="166">150</text><text x="231" y="166">180</text><text x="252" y="166">200</text>
+    <text x="358" y="166">300</text><text x="623" y="166">550ms</text>
+  </g>
+</svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 6-4 2019-2020 A 卷第五题 CPU 轨迹：A 于 200ms、B 于 300ms、C 于 550ms 结束</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">(3) 先分概念：响应时间 ≠ 周转时间，原卷答案把名字写混了</span>
+              <p><strong>按 6.2 节和老师课件 chapt6 P13、P32 的标准定义：</strong></p>
+<pre>响应时间（提交 → 第一次上 CPU）：
+  A：0ms（0 时刻就上 CPU）   B：50ms（50ms 首次上 CPU）   C：100ms（100ms 首次上 CPU）
+周转时间（提交 → 运行结束）：
+  A：50 + 100(打印) + 50 = 200ms
+  B：200 + 100 = 300ms
+  C：300 + 250 = 550ms</pre>
+              <p><strong>原卷答案第 (3) 问</strong>写的是「A 的响应时间为 50+50+100=200ms，B 为 200+100=300ms，C 为 300+250=550ms」—— 这三个数实际是<strong>完成时刻 / 周转时间</strong>，卷面把「周转时间」误写成了「响应时间」。</p>
+              <div class="key">(3) <strong>考这道 2019-2020 A 五原卷题：照原卷答案写 200 / 300 / 550ms 可拿分</strong>；但若考<strong>概念题或严格按标准定义问「响应时间」</strong>，应答 <strong>A=0ms、B=50ms、C=100ms</strong>，200/300/550 是<strong>周转时间</strong>。</div>
+              <div class="warn"><strong>为什么前后看起来不一样：</strong>6.2 节给的是教材/老师课件的标准定义，这道往年卷答案把「周转时间」叫成了「响应时间」。两者千万不要混着背：概念题按标准定义答，遇到这道原题按原卷口径答。</div></div></div>
+            <div class="warn"><strong>踩分点：</strong>① 说明「变迁 2 唤醒高优先进程 + 剥夺当前低优先进程」得 2 分；② 时间轴必须把 A 的打印 50~150、B 的输入 100~180 与 CPU 的抢占顺序画对得 6 分；③ 三个数值 200 / 300 / 550 得 4 分。最关键的一步是 <strong>150ms 时 A 打印完成抢占 C</strong>，很多同学会漏掉这次剥夺。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真题 2 -->
+      <div class="example-box">
+        <span class="ex-tag">2019-2020 B 卷 第一题（8 分）</span>
+        <p><strong>题目：</strong>某操作系统的调度目标是提高磁盘设备的利用率，即当一个进程发出磁盘读写被唤醒后可优先执行。试设计该系统的进程状态，画出进程状态变迁图，并标明状态变迁可能的原因。（8 分）</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">设计思路：把「磁盘 I/O」和「其他 I/O」分开，就绪也分两级</span>
+              <p>目标是「磁盘读写被唤醒后优先执行」，所以要给<strong>刚完成磁盘 I/O 的进程</strong>开一条快车道。做法：</p>
+              <ul style="margin:4px 0 4px 18px">
+                <li>阻塞状态拆成两种：<strong>因磁盘 I/O 而等待</strong>、<strong>因其他 I/O 而等待</strong>；</li>
+                <li>就绪状态拆成两级：<strong>高优先就绪</strong>（磁盘 I/O 完成后进来）、<strong>低优先就绪</strong>（其他 I/O 完成或时间片用完回来）；</li>
+                <li>CPU 空闲时<strong>优先从高优先就绪队列选</strong>，只有它空了才看低优先就绪队列 —— 这样刚被磁盘唤醒的进程能最快上 CPU 发出下一条磁盘命令，磁盘不空转，利用率就提高了。</li>
+              </ul>
+              <p>共设 <strong>5 个状态</strong>：<code>运行</code>、<code>因磁盘 I/O 而等待</code>、<code>因其他 I/O 而等待</code>、<code>高优先就绪</code>、<code>低优先就绪</code>。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">状态变迁图（6 条变迁及原因）</span>
+              <svg viewBox="0 0 680 250" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+                <defs><marker id="ar05b" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+                <ellipse cx="340" cy="40" rx="48" ry="22" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/><text x="340" y="45" text-anchor="middle" font-size="13">运行</text>
+                <ellipse cx="120" cy="120" rx="74" ry="28" fill="#fef5e7" stroke="#e67e22" stroke-width="1.5"/><text x="120" y="116" text-anchor="middle" font-size="12">低优先</text><text x="120" y="131" text-anchor="middle" font-size="12">就绪</text>
+                <ellipse cx="330" cy="212" rx="74" ry="28" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/><text x="330" y="208" text-anchor="middle" font-size="12">高优先</text><text x="330" y="223" text-anchor="middle" font-size="12">就绪</text>
+                <ellipse cx="560" cy="112" rx="84" ry="28" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/><text x="560" y="108" text-anchor="middle" font-size="12">因磁盘 I/O</text><text x="560" y="123" text-anchor="middle" font-size="12">而等待</text>
+                <ellipse cx="560" cy="202" rx="84" ry="28" fill="#f4ecf7" stroke="#6c3483" stroke-width="1.5"/><text x="560" y="198" text-anchor="middle" font-size="12">因其他 I/O</text><text x="560" y="213" text-anchor="middle" font-size="12">而等待</text>
+                <line x1="385" y1="50" x2="495" y2="96" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05b)"/><text x="438" y="62" font-size="12" fill="#2d5a8e">1：请求磁盘I/O</text>
+                <line x1="500" y1="130" x2="392" y2="196" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05b)"/><text x="424" y="168" font-size="12" fill="#2d5a8e">2：磁盘I/O完成</text>
+                <line x1="330" y1="184" x2="340" y2="64" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05b)"/><text x="345" y="124" font-size="12" fill="#2d5a8e">3</text>
+                <line x1="184" y1="108" x2="300" y2="52" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05b)"/><text x="180" y="66" font-size="12" fill="#2d5a8e">6</text>
+                <line x1="385" y1="56" x2="500" y2="186" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05b)"/><text x="436" y="106" font-size="12" fill="#2d5a8e">4：请求其他I/O</text>
+                <line x1="480" y1="202" x2="405" y2="218" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05b)"/><text x="424" y="238" font-size="12" fill="#2d5a8e">5：其他I/O完成</text>
+              </svg>
+              <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 6-5 提高磁盘利用率的进程状态变迁图（对应官方答案编号 1~6）</p>
+<pre>变迁 1：运行 → 因磁盘 I/O 而等待      原因：请求磁盘 I/O
+变迁 2：因磁盘 I/O 而等待 → 高优先就绪  原因：磁盘 I/O 完成（被唤醒）
+变迁 3：高优先就绪 → 运行              原因：CPU 空闲时，首先从高优先就绪队列选一个进程运行
+变迁 4：运行 → 因其他 I/O 而等待        原因：请求其他 I/O
+变迁 5：因其他 I/O 而等待 → 低优先就绪  原因：其他 I/O 完成（被唤醒）
+变迁 6：低优先就绪 → 运行              原因：CPU 空闲且高优先就绪队列为空，才从低优先就绪队列选</pre>
+              <div class="key">答题核心：把磁盘 I/O 唤醒的进程放进<strong>高优先就绪队列</strong>，并规定 CPU 空闲时先服务高优先队列（变迁 3 优先于变迁 6），从而提高磁盘设备利用率。</div></div></div>
+            <div class="warn"><strong>踩分点：</strong>状态设计（分清磁盘 I/O 与其他 I/O、分清高/低优先就绪）+ 画图 4 分；六条变迁的原因各 1 分（1、2、4、5 各 0.5 分，3、6 各 1 分）。若把「磁盘 I/O 完成」直接画回普通就绪队列、不给高优先级，就体现不出「优先执行」，会被扣分。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="examples">
+      <h2>6.5 真题精讲</h2>
+      <div class="example-box">
+        <span class="ex-tag">2026 第三题（12 分）</span>
+        <p><strong>题目：</strong>优先数调度（<strong>数值越大优先级越高</strong>）：P1（到达 0，运行 4，优先数 1）、P2（到达 2，运行 8，优先数 4）、P3（到达 8，运行 2，优先数 5）。(1) 非抢占式；(2) 抢占式——各画状态变迁图 + 时间轴。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">状态变迁图（两问通用）</span>
+<svg viewBox="0 0 680 155" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <defs><marker id="ar05s3" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#2d5a8e"/></marker></defs>
+  <ellipse cx="95" cy="72" rx="58" ry="26" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/><text x="95" y="77" text-anchor="middle" font-size="13">就绪</text>
+  <ellipse cx="340" cy="72" rx="58" ry="26" fill="#eafaf1" stroke="#27ae60" stroke-width="1.5"/><text x="340" y="77" text-anchor="middle" font-size="13">运行</text>
+  <ellipse cx="585" cy="72" rx="58" ry="26" fill="#fef5e7" stroke="#e67e22" stroke-width="1.5"/><text x="585" y="77" text-anchor="middle" font-size="13">等待</text>
+  <ellipse cx="340" cy="135" rx="44" ry="16" fill="#f0ede6" stroke="#4a4a6a" stroke-width="1.2"/><text x="340" y="140" text-anchor="middle" font-size="12">完成</text>
+  <line x1="153" y1="62" x2="280" y2="62" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="216" y="54" text-anchor="middle" font-size="11" fill="#2d5a8e">调度</text>
+  <line x1="280" y1="84" x2="153" y2="84" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="216" y="102" text-anchor="middle" font-size="11" fill="#2d5a8e">时间片到 / 被抢占</text>
+  <line x1="398" y1="62" x2="525" y2="62" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="461" y="54" text-anchor="middle" font-size="11" fill="#2d5a8e">请求 I/O</text>
+  <line x1="525" y1="84" x2="398" y2="84" stroke="#2d5a8e" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="461" y="102" text-anchor="middle" font-size="11" fill="#2d5a8e">I/O 完成</text>
+  <line x1="340" y1="98" x2="340" y2="118" stroke="#4a4a6a" stroke-width="1.5" marker-end="url(#ar05s3)"/><text x="348" y="113" font-size="11" fill="#4a4a6a">结束</text>
+</svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 6-6 2026 第三题进程三态（＋完成）变迁图</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">非抢占</span>
+<pre>0: P1 运行（优先数 1）
+2: P2 到达（优先数 4 > 1），非抢占 → 等
+4: P1 结束 → P2 运行（4-12）
+8: P3 到达（优先数 5 > 4），非抢占 → 等
+12: P2 结束 → P3 运行（12-14）</pre>
+              <svg viewBox="0 0 680 80" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:6px">
+                <rect x="60" y="16" width="166" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="143" y="35" text-anchor="middle" font-size="12">P1</text>
+                <rect x="226" y="16" width="331" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="391" y="35" text-anchor="middle" font-size="12">P2</text>
+                <rect x="557" y="16" width="83" height="28" fill="#fef5e7" stroke="#e67e22"/><text x="598" y="35" text-anchor="middle" font-size="12">P3</text>
+                <text x="60" y="62" font-size="11" text-anchor="middle">0</text>
+                <text x="226" y="62" font-size="11" text-anchor="middle">4</text>
+                <text x="557" y="62" font-size="11" text-anchor="middle">12</text>
+                <text x="640" y="62" font-size="11" text-anchor="middle">14</text>
+              </svg></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">抢占</span>
+<pre>0: P1 运行（0-2）
+2: P2 到达（4 > 1）→ 抢占，P2 运行（2-8）
+8: P3 到达（5 > 4）→ 抢占，P3 运行（8-10）→ 结束
+10: 就绪里有 P1(1)、P2(4) → 选 P2（剩 2）→ 运行（10-12）
+12: P1 运行（剩 2）→ 运行（12-14）</pre>
+              <svg viewBox="0 0 680 80" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:6px">
+                <rect x="60" y="16" width="83" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="101" y="35" text-anchor="middle" font-size="12">P1</text>
+                <rect x="143" y="16" width="248" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="267" y="35" text-anchor="middle" font-size="12">P2</text>
+                <rect x="391" y="16" width="83" height="28" fill="#fef5e7" stroke="#e67e22"/><text x="432" y="35" text-anchor="middle" font-size="12">P3</text>
+                <rect x="474" y="16" width="83" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="515" y="35" text-anchor="middle" font-size="12">P2</text>
+                <rect x="557" y="16" width="83" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="598" y="35" text-anchor="middle" font-size="12">P1</text>
+                <text x="60" y="62" font-size="11" text-anchor="middle">0</text>
+                <text x="143" y="62" font-size="11" text-anchor="middle">2</text>
+                <text x="391" y="62" font-size="11" text-anchor="middle">8</text>
+                <text x="474" y="62" font-size="11" text-anchor="middle">10</text>
+                <text x="557" y="62" font-size="11" text-anchor="middle">12</text>
+                <text x="640" y="62" font-size="11" text-anchor="middle">14</text>
+              </svg></div></div>
+            <div class="key">答案：非抢占 P1(0-4)→P2(4-12)→P3(12-14)；抢占 P1(0-2)→P2(2-8)→P3(8-10)→P2(10-12)→P1(12-14)。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="chapter" id="warn">
+      <h2>6.6 易错点</h2>
+      <div class="warn"><strong>1.</strong> 看清题目「优先数越大越高」还是「越小越高」——2026 卷是越大越高。</div>
+      <div class="warn"><strong>2.</strong> 非抢占：高优先级到达也不能打断当前进程；抢占：立即切换，被抢的进程剩余时间要接着算。</div>
+      <div class="warn"><strong>3.</strong> 带权周转时间 = 周转 ÷ 运行时间，不是 ÷ 等待时间。</div>
+      <div class="warn"><strong>4.</strong> SJF 的「短」是运行时间短；而且只能从「已经到达」的作业里挑。</div>
+      <div class="warn"><strong>5.</strong> 周转时间算「完成 − 提交」，提交时间不是 0 的时候别忘了减。</div>
+    </section>
+
+    <section class="chapter" id="summary">
+      <h2>6.7 本章小结（一页背完）</h2>
+      <div class="key">
+        <ul style="margin:0 0 0 18px">
+          <li>作业状态：录入 → 后备 → 执行 → 完成；JCB = 作业存在的唯一标志</li>
+          <li>周转 = 完成 − 提交；带权周转 = 周转 ÷ 运行时间</li>
+          <li>作业调度：FCFS（公平低效）/ SJF（吞吐高、长作业饿）/ HRRN（1+等待/执行）/ 优先数 / 均衡</li>
+          <li>进程调度：非抢占（跑完或阻塞才让）/ 抢占（高优先级来了立即抢）</li>
+          <li>优先数（静态/动态）；RR（T = N × q）；多级反馈队列</li>
+          <li>状态变迁图：就绪↔运行、运行→等待→就绪、运行→完成</li>
+        </ul>
+      </div>
+    </section>
+
+  
+<div class="pager"><a href="04_第5章_资源分配与调度.html">← 上一篇：04 第5章 死锁与银行家</a><a href="06_第7章_主存管理.html">下一篇：06 第7章 主存管理 →</a></div>
+</main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>

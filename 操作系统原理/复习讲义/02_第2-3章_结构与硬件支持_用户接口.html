@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2-3章 硬件基础与用户接口 · 详细讲义</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:22px 0 8px;font-size:17px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+.kp{display:inline-block;background:var(--purL);color:var(--pur);font-size:12px;padding:2px 10px;border-radius:12px;font-weight:600;margin-right:6px}
+.sol-step{display:flex;gap:12px;margin:10px 0;padding:10px 14px;background:var(--card);border-left:4px solid var(--acc);border-radius:0 8px 8px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sol-step .step-num{flex-shrink:0;width:26px;height:26px;background:var(--acc);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px}
+.sol-step .step-content{flex:1}
+.example-box{border:1px solid var(--bd);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--card);position:relative}
+.example-box .ex-tag{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:4px;font-weight:600}
+.collapse{margin-top:10px;border:1px dashed var(--bd);border-radius:6px;overflow:hidden;cursor:pointer}
+.collapse-head{padding:8px 14px;background:var(--code);font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
+.collapse .arrow{transition:transform .3s}
+.collapse.open .arrow{transform:rotate(90deg)}
+.collapse-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 14px}
+.collapse.open .collapse-body{max-height:9000px;padding:10px 14px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:10px 14px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:14px;line-height:1.5}
+svg{display:block;margin:10px 0}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📘 第 2-3 章 硬件基础与用户接口 · 详细讲义</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+<details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html" class="cur">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html">🚀 11 考前速通</a>
+</details>
+
+    <a href="#roadmap">🗺️ 这章考什么</a>
+    <a href="#privilege">2.1 CPU 特权级</a>
+    <a href="#interrupt">2.2 中断机制</a>
+    <a href="#clock">2.3 时钟与 DMA</a>
+    <a href="#struct">2.4 操作系统结构</a>
+    <a href="#vm">2.5 虚拟机</a>
+    <a href="#link">2.6 程序链接</a>
+    <a href="#api">2.7 用户接口与系统调用</a>
+    <a href="#examples">2.8 真题精讲</a>
+    <a href="#warn">2.9 易错点</a>
+    <a href="#summary">2.10 本章小结</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="roadmap">
+      <h2>🗺️ 这章考什么</h2>
+      <div class="key">
+        这章是「操作系统靠什么硬件机制活着」+「用户怎么让操作系统干活」。考试以<strong>简答 / 选择 / 填空</strong>为主：2026 年简答第 2 题「系统调用三问」4 分；2022 年选择考过 PSW、特权指令；填空考过「中断响应的实质」。<br>
+        <strong>四个重点：</strong>① 特权级与特权指令 ② 中断（分类 + 响应过程）③ 系统调用 ④ 静态/动态链接。
+      </div>
+    </section>
+
+    <section class="chapter" id="privilege">
+      <h2>2.1 CPU 特权级</h2>
+      <h3>为什么要分特权级？</h3>
+      <p>系统里有两类角色：<strong>操作系统（管理程序）</strong>和<strong>用户程序</strong>。一个负责管资源、一个负责干活，职责差别很大。如果用户程序也能随便执行「关机」「改中断」「直接读磁盘」这种指令，系统就乱套了。所以硬件把 CPU 分成两种状态：</p>
+      <table>
+        <tr><th>状态</th><th>谁在跑</th><th>能干什么</th></tr>
+        <tr><td><strong>管态（内核态 / 特权态）</strong></td><td>操作系统</td><td>能用全部指令（包括特权指令）、能访问全部资源</td></tr>
+        <tr><td><strong>用户态（目态 / 非特权态）</strong></td><td>用户程序</td><td><strong>禁止使用特权指令</strong>，不能直接碰资源、不能改机器状态，只能访问自己的地盘</td></tr>
+      </table>
+      <div class="key">
+        <strong>特权指令有哪些（背几个）：</strong>I/O 指令（x86 的 in/out）、MMIO 地址空间访问指令、改机器状态寄存器（MSR）的指令、<strong>禁止中断</strong>、<strong>引导系统</strong>、<strong>修改处理器模式</strong>。<br>
+        <strong>不是特权指令的：</strong>比较指令、普通加减法指令。
+      </div>
+      <div class="tip">
+        <strong>典型架构：</strong>x86（如 80386）分 4 级 Ring0~Ring3，Ring0 最高（内核态），Ring3 最低（用户态）；RISC-V 分 3 级：User（用户）→ Supervisor（内核）→ Machine（最高）。<br>
+        怎么切换？<strong>只能靠中断 / 异常 / 系统调用</strong>从用户态「陷入」内核态，内核处理完再「返回」用户态。
+      </div>
+      <svg viewBox="0 0 680 150" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs>
+          <marker id="a21" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c0392b"/></marker>
+          <marker id="a22" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2d5a8e"/></marker>
+        </defs>
+        <rect x="30" y="45" width="200" height="48" rx="8" fill="#e8f0fa" stroke="#2d5a8e"/>
+        <text x="130" y="75" text-anchor="middle" font-size="14">用户态（目态）</text>
+        <rect x="450" y="45" width="200" height="48" rx="8" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="550" y="75" text-anchor="middle" font-size="14">内核态（管态）</text>
+        <path d="M232,60 C300,22 380,22 448,60" stroke="#c0392b" fill="none" stroke-width="1.6" marker-end="url(#a21)"/>
+        <text x="340" y="24" text-anchor="middle" font-size="12" fill="#c0392b">中断 / 异常 / 系统调用（硬件自动切）</text>
+        <path d="M448,80 C380,118 300,118 232,80" stroke="#2d5a8e" fill="none" stroke-width="1.6" marker-end="url(#a22)"/>
+        <text x="340" y="132" text-anchor="middle" font-size="12" fill="#2d5a8e">中断返回（硬件恢复现场、切回）</text>
+      </svg>
+      <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 2-1 用户态 ↔ 内核态 的切换</p>
+    </section>
+
+    <section class="chapter" id="interrupt">
+      <h2>2.2 中断机制</h2>
+      <h3>为什么需要中断？</h3>
+      <p>用户程序（用户态）没法自己干三件事，都得请 OS 帮忙：</p>
+      <ol style="margin:0 0 10px 20px">
+        <li>程序干了非法的事（除零、非法内存访问）—— 需要 OS 来处理（异常）；</li>
+        <li>程序想调用 OS 的功能（I/O、内存分配）—— 需要陷入内核（系统调用）；</li>
+        <li>外部设备有事（键盘敲了、磁盘传完了）—— 需要通知 CPU（外部中断）。</li>
+      </ol>
+      <div class="key">
+        <strong>中断的本质：受保护的状态转换。</strong>从用户态切到内核态这一步由<strong>硬件</strong>强制完成，用户程序没法干预——这就保证了内核的安全。
+      </div>
+
+      <h3>中断响应的过程（三步，必背）</h3>
+      <table>
+        <tr><th>步骤</th><th>谁来做</th><th>做什么</th></tr>
+        <tr><td><strong>① 中断进入</strong></td><td><strong>硬件</strong>自动</td><td>收到中断信号 → 自动把状态从用户态切到内核态</td></tr>
+        <tr><td><strong>② 中断处理</strong></td><td>OS 内核（软件）</td><td>保护现场（把 CPU 寄存器存到内存）→ 执行中断处理程序 → 调用中断返回指令</td></tr>
+        <tr><td><strong>③ 中断返回</strong></td><td><strong>硬件</strong>自动</td><td>从内存恢复现场 → 切回中断前的状态 → 程序继续跑</td></tr>
+      </table>
+      <svg viewBox="0 0 680 130" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs><marker id="a23" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#4a4a6a"/></marker></defs>
+        <rect x="8" y="40" width="110" height="44" rx="6" fill="#f0ede6" stroke="#999"/>
+        <text x="63" y="66" text-anchor="middle" font-size="12">执行用户程序</text>
+        <line x1="118" y1="62" x2="140" y2="62" stroke="#4a4a6a" marker-end="url(#a23)"/>
+        <rect x="140" y="34" width="150" height="56" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="215" y="56" text-anchor="middle" font-size="12" font-weight="bold">① 中断进入</text>
+        <text x="215" y="76" text-anchor="middle" font-size="11">硬件：切到内核态</text>
+        <line x1="290" y1="62" x2="312" y2="62" stroke="#4a4a6a" marker-end="url(#a23)"/>
+        <rect x="312" y="28" width="190" height="68" rx="6" fill="#e8f0fa" stroke="#2d5a8e"/>
+        <text x="407" y="50" text-anchor="middle" font-size="12" font-weight="bold">② 中断处理（软件）</text>
+        <text x="407" y="70" text-anchor="middle" font-size="11">保护现场 → 处理 → 返回指令</text>
+        <line x1="502" y1="62" x2="524" y2="62" stroke="#4a4a6a" marker-end="url(#a23)"/>
+        <rect x="524" y="34" width="148" height="56" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="598" y="56" text-anchor="middle" font-size="12" font-weight="bold">③ 中断返回</text>
+        <text x="598" y="76" text-anchor="middle" font-size="11">硬件：恢复现场、切回</text>
+      </svg>
+      <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 2-2 中断响应三步：①③ 硬件做，② 软件做</p>
+
+      <h3>三类中断（选择题最爱考）</h3>
+      <table>
+        <tr><th></th><th>异常 Exception</th><th>系统调用 Syscall</th><th>外部中断 IRQ</th></tr>
+        <tr><td>怎么来的</td><td>当前程序执行出错（<strong>同步</strong>）</td><td>程序<strong>主动</strong>调用 OS</td><td>外部设备发来的（<strong>异步</strong>）</td></tr>
+        <tr><td>什么时候处理</td><td>出错那条指令执行过程中</td><td>中断指令（int/ecall）执行完后</td><td>指令执行的间隙</td></tr>
+        <tr><td><strong>返回哪里</strong></td><td><strong>发生异常的那条指令</strong>（要重做）</td><td>下一条指令</td><td>下一条指令</td></tr>
+        <tr><td>例子</td><td>除零、非法内存访问</td><td>x86 的 int、RISC-V 的 ecall</td><td>敲键盘、磁盘传完</td></tr>
+      </table>
+      <svg viewBox="0 0 680 150" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <text x="10" y="22" font-size="12" fill="#4a4a6a">指令流：</text>
+        <rect x="70" y="8" width="46" height="24" fill="#f0ede6" stroke="#999"/><text x="93" y="25" text-anchor="middle" font-size="12">I1</text>
+        <rect x="116" y="8" width="46" height="24" fill="#f0ede6" stroke="#999"/><text x="139" y="25" text-anchor="middle" font-size="12">I2</text>
+        <rect x="162" y="8" width="46" height="24" fill="#f0ede6" stroke="#999"/><text x="185" y="25" text-anchor="middle" font-size="12">I3</text>
+        <rect x="208" y="8" width="46" height="24" fill="#f0ede6" stroke="#999"/><text x="231" y="25" text-anchor="middle" font-size="12">I4</text>
+        <text x="20" y="62" font-size="12" fill="#c0392b">异常：</text>
+        <text x="70" y="62" font-size="12" fill="#c0392b">I2 执行中出错 → 处理完 → 回到 I2 重新执行</text>
+        <text x="20" y="94" font-size="12" fill="#2d5a8e">系统调用：</text>
+        <text x="80" y="94" font-size="12" fill="#2d5a8e">I2 是 ecall → 处理完 → 到 I3</text>
+        <text x="20" y="126" font-size="12" fill="#27ae60">外部中断：</text>
+        <text x="80" y="126" font-size="12" fill="#27ae60">I2 与 I3 之间来信号 → 处理完 → 到 I3</text>
+      </svg>
+      <div class="warn"><strong>易错：</strong>异常返回「发生异常的那条指令」；系统调用和外部中断返回「下一条指令」。<br>
+      还有一句常考：「中断发生不一定导致处理器状态变化」——对的，同一特权级内的中断处理不用切态。</div>
+      <div class="tip"><strong>Linux 的中断处理分「上半部 / 下半部」：</strong>上半部（硬中断）要尽快做完、不能睡眠；耗时的事交给下半部（软中断 / 工作队列），下半部可以睡眠、能被内核调度。</div>
+    </section>
+
+    <section class="chapter" id="clock">
+      <h2>2.3 时钟与 DMA</h2>
+      <table>
+        <tr><th>时钟</th><th>是什么</th></tr>
+        <tr><td>PIT 可编程间隔定时器</td><td>基于晶振，计数器递减；单次模式 / 方波模式；周期性产生<strong>时钟滴答</strong>中断（现代有 HPET 高精度版）</td></tr>
+        <tr><td>RTC 实时时钟</td><td>靠主板电池，断电还能记住时间；开机时 OS 读它初始化系统时间</td></tr>
+        <tr><td>TSC 时间戳计数器</td><td>CPU 内置 64 位寄存器，每个振荡信号加 1；高精度计时用</td></tr>
+      </table>
+      <div class="key">
+        <strong>DMA（直接内存访问）：</strong>数据在内存和设备之间搬，<strong>不用 CPU 插手</strong>，由 DMA 控制器独立完成；搬完通过<strong>中断</strong>通知 CPU；要求内存地址<strong>连续</strong>；传输时占用总线。<br>
+        <strong>作用：</strong>解放 CPU，避免 CPU 干低效的数据拷贝，提升系统吞吐量。
+      </div>
+    </section>
+
+    <section class="chapter" id="struct">
+      <h2>2.4 操作系统结构</h2>
+      <table>
+        <tr><th>结构</th><th>设计思想</th><th>优点</th><th>缺点</th><th>例子</th></tr>
+        <tr><td>宏内核（单一大内核）</td><td>所有组件（中断、进程、内存、设备、文件）都塞进内核，都跑在内核态</td><td>结构简单、通信直接、效率高</td><td>内核大、耦合高，一处崩全崩</td><td>Linux</td></tr>
+        <tr><td>微内核</td><td>内核只留核心（进程调度、IPC、中断），文件系统/驱动等放用户态</td><td>内核小、稳定（外围崩了不影响内核）</td><td>组件间靠 IPC 通信，开销大、效率略低</td><td>MACH、QNX、鸿蒙</td></tr>
+        <tr><td>外核（伴生内核）</td><td>一台机器跑多个 OS：主 OS + 伴生 OS</td><td>多执行环境隔离，适合虚拟化/容器</td><td>结构复杂，协调成本高</td><td>云虚拟机、Docker</td></tr>
+      </table>
+      <svg viewBox="0 0 680 170" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#2d5a8e">宏内核（Linux）</text>
+        <rect x="30" y="34" width="280" height="30" fill="#f0ede6" stroke="#999"/><text x="170" y="54" text-anchor="middle" font-size="12">用户态：应用程序</text>
+        <rect x="30" y="64" width="280" height="70" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="170" y="84" text-anchor="middle" font-size="12">内核态：进程 | 内存 | 文件 | 驱动 | 中断…</text>
+        <text x="170" y="112" text-anchor="middle" font-size="11" fill="#4a4a6a">（全在一起，调用直接）</text>
+        <text x="510" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#2d5a8e">微内核（鸿蒙/QNX）</text>
+        <rect x="370" y="34" width="280" height="30" fill="#e8f0fa" stroke="#2d5a8e"/><text x="510" y="54" text-anchor="middle" font-size="12">用户态：文件系统 | 驱动 | 应用…</text>
+        <rect x="370" y="74" width="280" height="60" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="510" y="98" text-anchor="middle" font-size="12">内核态：调度 | IPC | 中断</text>
+        <text x="510" y="120" text-anchor="middle" font-size="11" fill="#4a4a6a">（核心很小，外围靠消息通信）</text>
+      </svg>
+      <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 2-3 宏内核 vs 微内核</p>
+      <div class="tip"><strong>硬件 ↔ 核心组件：</strong>CPU、内存 → 中断管理、进程管理、进程调度、内存管理；磁盘及其他外设 → 设备管理、文件系统。</div>
+    </section>
+
+    <section class="chapter" id="vm">
+      <h2>2.5 虚拟机（了解）</h2>
+      <div class="key">定义：把一台计算机的硬件抽象成多个独立执行部件，让多个环境并行跑、共享硬件。核心思想 = 「加一层间接性」。</div>
+      <table>
+        <tr><th>类型</th><th>干什么</th><th>例子</th></tr>
+        <tr><td>指令集（ISA）虚拟机</td><td>在一种指令集上模拟另一种</td><td>qemu、spike</td></tr>
+        <tr><td>操作系统（OS）虚拟机</td><td>在 A 系统里跑 B 系统的环境</td><td>VMware、Xen、Docker</td></tr>
+        <tr><td>库函数（API）虚拟机</td><td>模拟操作系统 API</td><td>Wine</td></tr>
+        <tr><td>语言虚拟机</td><td>提供语言运行时（解释/JIT）</td><td>JVM、Android ART</td></tr>
+      </table>
+
+      <h3>操作系统的生成和启动（课件考点）</h3>
+      <div class="key">
+        <strong>生成 = 安装：</strong>把 OS 部署到启动装置，要准备四样东西：<strong>Bootloader</strong>（引导程序，如 x86 的 MBR）、<strong>OS 内核</strong>、<strong>文件系统</strong>、<strong>执行环境</strong>（用户态库等）。<br>
+        <strong>启动流程（x86 上的 Linux）：</strong>BIOS/UEFI → Bootloader（GRUB）→ 加载 Linux 内核 → 内核初始化（保护模式、中断和时钟、建页表、创建进程池/就绪队列）→ 挂载根文件系统 → 启动 init/systemd 等用户进程。
+      </div>
+    </section>
+
+    <section class="chapter" id="link">
+      <h2>2.6 程序的链接：静态 vs 动态</h2>
+      <p>程序从源码到可执行文件要经过<strong>编译 → 链接</strong>；链接要解决的就是「程序用到的库函数从哪来」。</p>
+      <table>
+        <tr><th></th><th>静态链接</th><th>动态链接</th></tr>
+        <tr><td>怎么做</td><td>编译时把库函数<strong>复制进</strong>可执行文件（.a）</td><td>只记下函数名，运行时由加载器去加载 .so 共享库</td></tr>
+        <tr><td>可执行文件依赖</td><td>不依赖外部库，单独能跑</td><td>依赖外部库，库没了/版本不对就跑不起来</td></tr>
+        <tr><td>磁盘/内存</td><td>高（每个程序都带一份库副本）</td><td>低（多个程序共享同一份库）</td></tr>
+        <tr><td>库更新</td><td>要重新编译程序</td><td>不用重新编译</td></tr>
+      </table>
+      <div class="tip"><strong>一句话：</strong>静态 = 把库「复印」进程序（体积大、不依赖）；动态 = 运行时按名字「查表」加载 .so（体积小、依赖库）。</div>
+    </section>
+
+    <section class="chapter" id="api">
+      <h2>2.7 用户接口与系统调用</h2>
+      <h3>两类接口</h3>
+      <table>
+        <tr><th>接口</th><th>给谁用</th><th>例子</th></tr>
+        <tr><td>操作界面（命令接口）</td><td>人</td><td>Shell 命令（ls、cd）、图形界面（GUI）</td></tr>
+        <tr><td>系统功能服务界面（程序接口）</td><td>程序</td><td><strong>系统调用</strong></td></tr>
+      </table>
+      <div class="key">
+        <strong>系统调用 = 用户程序请求操作系统内核服务的唯一接口。</strong>过程：程序执行一条<strong>陷入指令</strong>（x86 的 int / syscall、RISC-V 的 ecall）→ CPU 从用户态陷入内核态 → 内核根据<strong>系统调用号</strong>在系统调用表里找到对应的服务程序 → 执行 → 返回用户态。
+      </div>
+      <table>
+        <tr><th></th><th>普通函数调用</th><th>系统调用</th></tr>
+        <tr><td>运行状态</td><td>还在用户态</td><td>硬件切到内核态</td></tr>
+        <tr><td>能执行特权操作吗</td><td>不能</td><td>能</td></tr>
+        <tr><td>入口</td><td>直接跳到函数地址</td><td>陷入指令 + 系统调用号</td></tr>
+        <tr><td>开销</td><td>小</td><td>较大（切态、保护现场）</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="examples">
+      <h2>2.8 真题精讲</h2>
+
+      <div class="example-box">
+        <span class="ex-tag">2026 一-2（4 分）</span>
+        <p><strong>题目：</strong>操作系统提供的系统调用是用户程序请求操作系统内核服务的唯一接口。请回答：(1) 系统调用通常通过什么硬件指令实现？(2) 操作系统内核如何区分不同类型的系统调用？(3) 为什么不能直接通过普通的函数调用实现操作系统内核服务？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">硬件指令</span>
+              <p><strong>陷入指令（访管指令）</strong>：x86 用 int / syscall，RISC-V 用 ecall。执行它会让 CPU 从用户态陷入内核态。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">怎么区分</span>
+              <p>用户程序把<strong>系统调用号</strong>放进约定的寄存器（如 x86 的 eax/rax、RISC-V 的 a7）；内核用这个号去<strong>系统调用表</strong>（按编号排的函数入口表）里查对应的服务程序。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">为什么不能用普通函数</span>
+              <p>用户程序在用户态，普通函数调用<strong>不会切换特权级</strong>——没法执行特权指令、没法访问内核空间。如果允许普通函数直接调内核代码，等于把内核暴露给用户态，隔离和安全都没了。必须由硬件通过陷入机制强制切到内核态。</p></div></div>
+            <div class="key">三句话答案：陷入指令（int/ecall）；系统调用号查系统调用表；普通函数不切特权级、破坏隔离与安全。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2022 卷 选择</span>
+        <p><strong>题目：</strong>(1) 下列信息不属于程序状态字 PSW 中内容的是（ ）A. 程序基本状态 B. 中断码 C. 设备忙标志 D. 中断屏蔽位<br>
+        (2) 下列指令不是特权指令的是（ ）A. 比较指令 B. 引导系统 C. 禁止中断 D. 修改处理器模式</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看答案 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>(1) <strong>C</strong>——PSW 存程序基本状态、中断码、中断屏蔽位；设备忙标志是设备的状态，不在 PSW 里。<br>
+            (2) <strong>A</strong>——比较指令是普通指令；引导系统、禁止中断、修改处理器模式都是特权指令。</p>
+          </div>
+        </div>
+      </div>
+          <div class="example-box">
+        <span class="ex-tag">2019-2020 A 一（10 分）</span>
+        <p><strong>题目：</strong>针对处理机的特权级：(1) 为什么要区分特权级？(2) 核态有哪些特权？(3) 实际硬件处理器通过何种机制来区分特权级？(4) 打开文件函数 open() 是 libc 中的库函数，说明它执行时在用户态、核态下的主要动作。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>(1) <strong>保护</strong>：系统中存在管理程序（OS 内核）和用户程序两类角色，职责不同；区分特权级可以保护操作系统核心资源不被用户程序非法访问。<br>
+            (2) 核态特权：可以执行<strong>全部指令（包括特权指令）</strong>、访问全部系统资源（整个存储区）。<br>
+            (3) 机制：CPU 通过<strong>处理器状态/特权级</strong>（如 x86 的 Ring0~Ring3、RISC-V 的 U/S/M）区分；从用户态进内核态只能通过<strong>中断/异常/陷入指令</strong>，由硬件自动切换。<br>
+            (4) open()：<strong>用户态</strong>——准备参数（文件名、打开模式），执行陷入指令进入内核；<strong>核态</strong>——系统调用处理程序按名字查目录、检查权限、分配文件表项，把结果（文件描述符或错误码）返回用户态。</p>
+          </div>
+        </div>
+      </div>
+      <div class="tip">这题关键词：保护、全部指令/全部资源、特权级 + 中断机制、用户态陷入 + 核态查目录查权限。</div>
+    </section>
+    <section class="chapter" id="warn">
+      <h2>2.9 易错点</h2>
+      <div class="warn"><strong>1.</strong> 异常返回「原来那条指令」；系统调用 / 外部中断返回「下一条」。</div>
+      <div class="warn"><strong>2.</strong> 微内核的缺点是「IPC 通信开销大」；宏内核的缺点是「耦合高、一崩全崩」。</div>
+      <div class="warn"><strong>3.</strong> 比较指令不是特权指令；I/O、禁止中断、改处理器模式才是。</div>
+      <div class="warn"><strong>4.</strong> DMA 传数据时内存地址必须<strong>连续</strong>，传完靠<strong>中断</strong>通知 CPU。</div>
+      <div class="warn"><strong>5.</strong> 中断发生不一定导致处理器状态变化（同一特权级内的中断处理不用切态）。</div>
+    </section>
+
+    <section class="chapter" id="summary">
+      <h2>2.10 本章小结（一页背完）</h2>
+      <div class="key">
+        <ul style="margin:0 0 0 18px">
+          <li>特权级：管态（内核态，全部指令 + 全部资源）/ 用户态（禁止特权指令、只能访问自己的区域）</li>
+          <li>特权指令：I/O 指令、MMIO、改 MSR、禁止中断、引导系统、修改处理器模式</li>
+          <li>中断过程：硬件进入（切态）→ 软件处理（保护现场 → 处理 → 返回指令）→ 硬件返回（恢复现场 → 切回）</li>
+          <li>三类中断：异常（同步、返回原指令）/ 系统调用（主动、返回下一条）/ 外部中断（异步、返回下一条）</li>
+          <li>时钟：PIT（时钟滴答）、RTC（断电保存）、TSC（高精度）</li>
+          <li>DMA：CPU 不参与、需中断通知、地址连续、占总线</li>
+          <li>结构：宏内核（Linux，效率高）/ 微内核（IPC 开销）/ 外核（多 OS 伴生）</li>
+          <li>链接：静态（.a，嵌入，体积大）/ 动态（.so，运行时加载，体积小）</li>
+          <li>接口：命令接口（Shell/GUI）/ 程序接口（系统调用 = 唯一接口，int/ecall + 调用号）</li>
+        </ul>
+      </div>
+    </section>
+
+  
+<div class="pager"><a href="01_第1章_绪论.html">← 上一篇：01 第1章 绪论</a><a href="03_第4章_进程与进程管理.html">下一篇：03 第4章 进程与 PV →</a></div>
+</main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>

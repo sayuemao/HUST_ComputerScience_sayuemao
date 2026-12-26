@@ -1,0 +1,10 @@
+[oslab-everything]
+name=openEuler 24.03 SP3 everything
+baseurl=https://mirrors.huaweicloud.com/openeuler/openEuler-24.03-LTS-SP3/everything/x86_64/
+enabled=1
+gpgcheck=0
+[oslab-epol]
+name=openEuler 24.03 SP3 EPOL
+baseurl=https://mirrors.huaweicloud.com/openeuler/openEuler-24.03-LTS-SP3/EPOL/main/x86_64/
+enabled=1
+gpgcheck=0

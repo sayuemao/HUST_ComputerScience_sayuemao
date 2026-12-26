@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第5章 死锁与银行家 · 详细讲义</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:22px 0 8px;font-size:17px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+.kp{display:inline-block;background:var(--purL);color:var(--pur);font-size:12px;padding:2px 10px;border-radius:12px;font-weight:600;margin-right:6px}
+.sol-step{display:flex;gap:12px;margin:10px 0;padding:10px 14px;background:var(--card);border-left:4px solid var(--acc);border-radius:0 8px 8px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sol-step .step-num{flex-shrink:0;width:26px;height:26px;background:var(--acc);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px}
+.sol-step .step-content{flex:1}
+.example-box{border:1px solid var(--bd);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--card);position:relative}
+.example-box .ex-tag{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:4px;font-weight:600}
+.collapse{margin-top:10px;border:1px dashed var(--bd);border-radius:6px;overflow:hidden;cursor:pointer}
+.collapse-head{padding:8px 14px;background:var(--code);font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
+.collapse .arrow{transition:transform .3s}
+.collapse.open .arrow{transform:rotate(90deg)}
+.collapse-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 14px}
+.collapse.open .collapse-body{max-height:9000px;padding:10px 14px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:10px 14px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:14px;line-height:1.5}
+svg{display:block;margin:10px 0}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📘 第 5 章 死锁与银行家 · 详细讲义</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+<details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html" class="cur">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html">🚀 11 考前速通</a>
+</details>
+
+    <a href="#roadmap">🗺️ 这章考什么</a>
+    <a href="#deadlock">5.1 死锁是什么</a>
+    <a href="#condition">5.2 死锁的四个条件</a>
+    <a href="#strategy">5.3 怎么处理死锁</a>
+    <a href="#banker">5.4 银行家算法</a>
+    <a href="#examples">5.5 真题精讲</a>
+    <a href="#warn">5.6 易错点</a>
+    <a href="#summary">5.7 本章小结</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="roadmap">
+      <h2>🗺️ 这章考什么</h2>
+      <div class="key">
+        <strong>银行家算法每年必考</strong>（2026 二-1 6 分；2025 第 3 题；2022 第四题 10 分；2020 第三题）。死锁的四个必要条件、预防 / 避免 / 检测是简答和选择的常客。<br>
+        <strong>重点：</strong>① 死锁四条件 ② 预防 vs 避免 ③ 银行家算法（安全性算法 + 请求判定）。
+      </div>
+    </section>
+
+    <section class="chapter" id="deadlock">
+      <h2>5.1 死锁是什么</h2>
+      <div class="key">
+        <strong>死锁：</strong>两个或多个进程，每个都占着一部分资源，又都在等别人手里的资源，结果<strong>谁也走不动</strong>。
+      </div>
+      <p><strong>生活例子：</strong>两个人吃饭，每人拿了一根筷子，都在等对方手里的那根——谁都吃不了。</p>
+      <p><strong>计算机例子：</strong>P1 占了打印机（R1），P2 占了输入机（R2）；然后 P1 要 R2、P2 要 R1——互相等对方释放。</p>
+      <svg viewBox="0 0 680 230" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs>
+          <marker id="a51" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#c0392b"/></marker>
+          <marker id="a52" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#2d5a8e"/></marker>
+        </defs>
+        <circle cx="140" cy="65" r="34" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/>
+        <text x="140" y="70" text-anchor="middle" font-size="15">P1</text>
+        <circle cx="520" cy="65" r="34" fill="#e8f0fa" stroke="#2d5a8e" stroke-width="1.5"/>
+        <text x="520" y="70" text-anchor="middle" font-size="15">P2</text>
+        <rect x="98" y="155" width="84" height="42" rx="6" fill="#fef5e7" stroke="#e67e22" stroke-width="1.5"/>
+        <text x="140" y="181" text-anchor="middle" font-size="13">R1 打印机</text>
+        <rect x="478" y="155" width="84" height="42" rx="6" fill="#fef5e7" stroke="#e67e22" stroke-width="1.5"/>
+        <text x="520" y="181" text-anchor="middle" font-size="13">R2 输入机</text>
+        <!-- allocated edges R->P (blue) -->
+        <line x1="140" y1="155" x2="140" y2="101" stroke="#2d5a8e" stroke-width="1.6" marker-end="url(#a52)"/>
+        <text x="152" y="132" font-size="11" fill="#2d5a8e">已占有</text>
+        <line x1="520" y1="155" x2="520" y2="101" stroke="#2d5a8e" stroke-width="1.6" marker-end="url(#a52)"/>
+        <text x="532" y="132" font-size="11" fill="#2d5a8e">已占有</text>
+        <!-- request edges P->R (red) -->
+        <line x1="174" y1="78" x2="474" y2="162" stroke="#c0392b" stroke-width="1.6" marker-end="url(#a51)"/>
+        <text x="320" y="105" font-size="11" fill="#c0392b">P1 请求 R2</text>
+        <line x1="486" y1="78" x2="186" y2="162" stroke="#c0392b" stroke-width="1.6" marker-end="url(#a51)"/>
+        <text x="300" y="150" font-size="11" fill="#c0392b">P2 请求 R1</text>
+        <text x="340" y="220" text-anchor="middle" font-size="12" fill="#4a4a6a">图 5-1 死锁：P1 等 R2，P2 等 R1，绕成环</text>
+      </svg>
+    </section>
+
+    <section class="chapter" id="condition">
+      <h2>5.2 死锁的四个必要条件（必背）</h2>
+      <p>死锁要发生，必须<strong>同时满足</strong>下面四条；缺一条都死锁不了。</p>
+      <table>
+        <tr><th>条件</th><th>人话解释</th></tr>
+        <tr><td><strong>① 互斥</strong></td><td>资源一次只能给一个进程用（打印机、输入机都是）</td></tr>
+        <tr><td><strong>② 不剥夺</strong></td><td>拿到手的资源，没用完之前不能被别人抢走</td></tr>
+        <tr><td><strong>③ 部分分配（请求与保持）</strong></td><td>进程申请新资源时，<strong>不放开</strong>已经拿到的资源（占着碗里的还看着锅里的）</td></tr>
+        <tr><td><strong>④ 环路</strong></td><td>存在一个进程环：A 等 B 的资源，B 等 C 的，C 等 A 的</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="strategy">
+      <h2>5.3 怎么处理死锁</h2>
+      <table>
+        <tr><th>策略</th><th>一句话</th><th>具体做法</th></tr>
+        <tr><td><strong>预防</strong>（静态）</td><td>从源头破坏四个条件之一</td><td>破坏互斥：SPOOLing 把打印机变成共享设备<br>破坏不剥夺：申请失败就释放全部已占资源 / OS 强行剥夺<br>破坏部分分配：<strong>静态分配</strong>（运行前一次性申请全部资源）<br>破坏环路：<strong>有序分配</strong>（给资源编号，只能按递增顺序申请）</td></tr>
+        <tr><td><strong>避免</strong>（动态）</td><td>分配前先算一下「分完还安全吗」</td><td><strong>银行家算法</strong>；安全状态 = 存在一个进程序列，大家都能依次跑完</td></tr>
+        <tr><td><strong>检测与解除</strong></td><td>允许死锁发生，检测到了再解开</td><td>检测：资源分配图化简；解除：剥夺资源 / 撤销进程 / 进程回退</td></tr>
+      </table>
+      <div class="tip">
+        <strong>预防 vs 避免（简答常考）：</strong>预防 = 破坏必要条件（静态、粗暴、资源利用率低）；避免 = 动态判断安全性（银行家，灵活）。
+      </div>
+      <h3>哲学家进餐问题</h3>
+      <p>5 个哲学家围一桌，每人之间一根筷子，要同时拿左右两根才能吃。</p>
+      <ul style="margin:0 0 10px 20px">
+        <li><strong>预防：</strong>同时拿两根（拿不到就放下）；或筷子编号 1~5，按顺序拿（破坏环路）。</li>
+        <li><strong>避免：</strong>请一个「服务员」判断拿完会不会死锁。</li>
+        <li><strong>检测解除：</strong>设最长饥饿时间，超时就让其放下筷子。</li>
+      </ul>
+    </section>
+
+    <section class="chapter" id="banker">
+      <h2>5.4 银行家算法（必考，照步骤套）</h2>
+      <h3>几个量</h3>
+      <div class="key">
+        <code>Available</code> = 系统现在<strong>还剩</strong>多少资源（= 总量 − 已分配总和）<br>
+        <code>Max[i]</code> = 进程 i <strong>最多</strong>要多少<br>
+        <code>Allocation[i]</code> = 进程 i <strong>已经拿到</strong>多少<br>
+        <code>Need[i] = Max[i] − Allocation[i]</code>（还差多少）
+      </div>
+      <h3>安全性算法（每做一步都按这个）</h3>
+      <div class="routine">
+        <ol>
+          <li>Work = Available</li>
+          <li>找一个还没完成的进程，它要的 <code>Need ≤ Work</code></li>
+          <li>找到了：让它跑完 → <code>Work = Work + Allocation</code>（把它手里的资源全加回来）→ 标记完成 → 回到第 2 步</li>
+          <li>所有进程都完成 → <strong>安全</strong>，找到的顺序就是安全序列；否则不安全</li>
+        </ol>
+      </div>
+      <svg viewBox="0 0 680 90" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs><marker id="a53" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#4a4a6a"/></marker></defs>
+        <rect x="10" y="24" width="120" height="40" rx="6" fill="#e8f0fa" stroke="#2d5a8e"/>
+        <text x="70" y="42" text-anchor="middle" font-size="11">Available=2</text>
+        <text x="70" y="57" text-anchor="middle" font-size="11">Work=2</text>
+        <line x1="130" y1="44" x2="158" y2="44" stroke="#4a4a6a" marker-end="url(#a53)"/>
+        <rect x="158" y="24" width="150" height="40" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="233" y="42" text-anchor="middle" font-size="11">P3 Need 2 ≤ 2 ✓</text>
+        <text x="233" y="57" text-anchor="middle" font-size="11">释放 2 → Work=4</text>
+        <line x1="308" y1="44" x2="336" y2="44" stroke="#4a4a6a" marker-end="url(#a53)"/>
+        <rect x="336" y="24" width="150" height="40" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="411" y="42" text-anchor="middle" font-size="11">P1 Need 4 ≤ 4 ✓</text>
+        <text x="411" y="57" text-anchor="middle" font-size="11">释放 4 → Work=8</text>
+        <line x1="486" y1="44" x2="514" y2="44" stroke="#4a4a6a" marker-end="url(#a53)"/>
+        <rect x="514" y="24" width="156" height="40" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="592" y="42" text-anchor="middle" font-size="11">P2 Need 5 ≤ 8 ✓</text>
+        <text x="592" y="57" text-anchor="middle" font-size="11">全部完成 → 安全</text>
+      </svg>
+      <p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 5-2 银行家安全性检查：Work 一路变大，安全序列 P3→P1→P2（2026 二-1）</p>
+
+      <h3>有人申请资源时（Request 算法）</h3>
+      <div class="routine">
+        <ol>
+          <li>检查：申请量 ≤ Need？≤ Available？有一个不满足就让它等</li>
+          <li>试分配：Available 减掉、Allocation 加上、Need 减掉</li>
+          <li>做一遍安全性算法：安全 → 同意；不安全 → 退回，让它等</li>
+        </ol>
+      </div>
+    
+      <h3>📜 经典银行家真题精讲（2 道，全部展开）</h3>
+
+      <!-- 真题 1 -->
+      <div class="example-box">
+        <span class="ex-tag">2019-2020 A 卷 第二题（10 分）</span>
+        <p><strong>题目：</strong>在采用银行家算法管理资源分配的系统中，有 A、B、C 三类资源可供五个进程 P1~P5 共享，三类资源总量为 <code>(10, 8, 7)</code>。T0 时刻各进程的最大需求与已占有资源如下表所示，回答：<br>
+        (1) 现在系统是否处于安全状态？如是，给出一个安全序列。（4 分）<br>
+        (2) T0 时刻，如果进程 P3 提出资源请求 <code>(1, 1, 1)</code>，系统能否满足？说明原因。（3 分）<br>
+        (3) 在 (2) 的基础上，如果进程 P2 提出资源请求 <code>(1, 1, 0)</code>，系统能否满足？说明原因。（3 分）</p>
+        <table>
+          <tr><th>进程</th><th>最大需求 Max (A,B,C)</th><th>已占有 Allocation (A,B,C)</th><th>还需 Need = Max − Allocation</th></tr>
+          <tr><td>P1</td><td>(7, 7, 3)</td><td>(0, 2, 0)</td><td>(7, 5, 3)</td></tr>
+          <tr><td>P2</td><td>(3, 3, 2)</td><td>(2, 1, 0)</td><td>(1, 2, 2)</td></tr>
+          <tr><td>P3</td><td>(9, 1, 2)</td><td>(3, 0, 2)</td><td>(6, 1, 0)</td></tr>
+          <tr><td>P4</td><td>(2, 3, 3)</td><td>(2, 1, 2)</td><td>(0, 2, 1)</td></tr>
+          <tr><td>P5</td><td>(4, 3, 4)</td><td>(0, 1, 2)</td><td>(4, 2, 2)</td></tr>
+        </table>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">先算 Available 和 Need（向量逐项减）</span>
+<pre>已分配总和 ΣAllocation = (0+2+3+2+0, 2+1+0+1+1, 0+0+2+2+2) = (7, 5, 6)
+Available = 总量 − ΣAllocation = (10,8,7) − (7,5,6) = (3, 3, 1)
+Need = Max − Allocation，即上表最后一列</pre>
+              <div class="tip"><strong>多资源口诀：</strong>和单资源一模一样，只是每个数变成三元组。<code>Need ≤ Work</code> 要 <strong>A、B、C 三项都满足</strong>；进程完成后 <code>Work += Allocation</code> 也是三项逐项相加。</div></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(1) 安全性检查：从「需求最小」的 P4 切入</span>
+<pre>初始 Work = (3, 3, 1)
+P4 需 (0,2,1) ≤ (3,3,1) ✔ 完成 → Work = (3,3,1)+(2,1,2) = (5, 4, 3)
+P2 需 (1,2,2) ≤ (5,4,3) ✔ 完成 → Work = (5,4,3)+(2,1,0) = (7, 5, 3)
+P1 需 (7,5,3) ≤ (7,5,3) ✔ 完成 → Work = (7,5,3)+(0,2,0) = (7, 7, 3)
+P3 需 (6,1,0) ≤ (7,7,3) ✔ 完成 → Work = (7,7,3)+(3,0,2) = (10, 7, 5)
+P5 需 (4,2,2) ≤ (10,7,5) ✔ 完成 → Work = (10,7,5)+(0,1,2) = (10, 8, 7) = 总量</pre>
+              <div class="key">(1) <strong>系统处于安全状态</strong>，一个安全序列为 <code>P4 → P2 → P1 → P3 → P5</code>（官方答案也接受 <code>P4 → P5 → …</code> 开头，只要每一步 Need ≤ Work 即可）。</div></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">(2) P3 请求 (1,1,1)：不能满足</span>
+              <p><strong>两条检查都指向「拒绝」：</strong></p>
+              <ul style="margin:4px 0 4px 18px">
+                <li><strong>严格按银行家算法：</strong>先查 <code>Request ≤ Need(P3)</code>。P3 的 Need 为 <code>(6,1,0)</code>，而请求的 C 类 <code>1 &gt; 0</code>，已经超过它「最多还能要多少」，直接拒绝。</li>
+                <li><strong>按官方答案的「试分配」走一遍：</strong>假定先给它，<code>Available = (3,3,1) − (1,1,1) = (2,2,0)</code>。此时 P4 需 <code>(0,2,1)</code>（C 类不够）、P2 需 <code>(1,2,2)</code>（B、C 都不够）、P1/P3/P5 更不够 —— <strong>没有任何一个进程能完成</strong>，系统进入不安全状态。</li>
+              </ul>
+              <div class="key">(2) <strong>不能满足 P3 的请求</strong>：分成 (2,2,0) 后，剩余资源不能满足任一进程的 Need，不存在安全序列。</div></div></div>
+            <div class="sol-step"><span class="step-num">4</span><div class="step-content"><span class="kp">(3) 在 (2) 基础上 P2 请求 (1,1,0)：可以满足</span>
+              <p><strong>关键前提：</strong>(2) 的请求被拒绝了，所以系统<strong>仍停留在 T0 状态</strong>，<code>Available = (3,3,1)</code>，不是 (2,2,0)！</p>
+<pre>Request(1,1,0) ≤ Need(P2)=(1,2,2) ✔  且 ≤ Available=(3,3,1) ✔
+试分配：Available = (3,3,1) − (1,1,0) = (2, 2, 1)
+        P2 的 Allocation = (2,1,0)+(1,1,0) = (3, 2, 0)
+        P2 的 Need       = (1,2,2)−(1,1,0) = (0, 1, 2)
+
+安全性检查 Work = (2,2,1)：
+P4 需 (0,2,1) ≤ (2,2,1) ✔ → Work = (4, 3, 3)
+P2 需 (0,1,2) ≤ (4,3,3) ✔ → Work = (4,3,3)+(3,2,0) = (7, 5, 3)
+P1 需 (7,5,3) ≤ (7,5,3) ✔ → Work = (7, 7, 3)
+P3 需 (6,1,0) ≤ (7,7,3) ✔ → Work = (10, 7, 5)
+P5 需 (4,2,2) ≤ (10,7,5) ✔ → Work = (10, 8, 7)</pre>
+              <div class="key">(3) <strong>可以满足 P2 的请求</strong>：试分配后仍存在安全序列 <code>P4 → P2 → P1 → P3 → P5</code>（或 <code>P4 → P5 → …</code>）。</div></div></div>
+            <div class="warn"><strong>踩分点：</strong>(1) 算出 Available=(3,3,1)、Need 表并给安全序列得 4 分；(2) 写出试分配后 (2,2,0)、说明谁都满足不了得 3 分；(3) 必须意识到 (2) 被拒 → 从 T0 出发，试分配成 (2,2,1) 并给出安全序列得 3 分。最容易丢分的是把 (2) 的 (2,2,0) 当成了 (3) 的起点。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 真题 2 -->
+      <div class="example-box">
+        <span class="ex-tag">2019-2020 B 卷 第二题（6 分）</span>
+        <p><strong>题目：</strong>某系统管理资源时使用银行家算法避免死锁，现有 4 个进程 P1、P2、P3、P4，在某一时刻各进程使用一种资源的系统状态如下表所示，剩余资源量为 1。<br>
+        (1) 如果进程 P4 申请 1 个资源，能否实施分配？为什么？（2 分）<br>
+        (2) 安全状态指系统在任意时候剩余资源能满足某个进程顺利运行完毕，问该系统目前是否处于安全状态？如是，请给出系统保持安全状态下各个进程顺利执行完毕的一个序列。（4 分）</p>
+        <table>
+          <tr><th>进程</th><th>最大需求量 Max</th><th>已分配资源量 Allocation</th><th>还需 Need</th></tr>
+          <tr><td>P1</td><td>6</td><td>2</td><td>4</td></tr>
+          <tr><td>P2</td><td>7</td><td>4</td><td>3</td></tr>
+          <tr><td>P3</td><td>3</td><td>2</td><td>1</td></tr>
+          <tr><td>P4</td><td>2</td><td>0</td><td>2</td></tr>
+        </table>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看完整解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">读表：Available = 1，Need = Max − Allocation</span>
+<pre>资源总量 = 已分配总和 (2+4+2+0=8) + 剩余 1 = 9
+Need：P1 = 4，P2 = 3，P3 = 1，P4 = 2</pre>
+              <p>找一个<strong>「还需量 ≤ 剩余量」</strong>的进程当突破口：只有 <code>P3 需 1 ≤ Available 1</code>，所以安全序列一定从 P3 开始。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">(1) P4 申请 1：先试分配，再看安全否</span>
+<pre>Request = 1 ≤ Need(P4)=2 ✔，且 ≤ Available=1 ✔ → 可以进入试分配
+试分配后：Available = 1 − 1 = 0
+          P4 的 Allocation = 1，Need = 2 − 1 = 1
+此时各进程 Need：P1=4, P2=3, P3=1, P4=1，而 Work = 0
+→ 4 个进程没有一个满足 Need ≤ Work，找不到安全序列</pre>
+              <div class="key">(1) <strong>不能实施分配</strong>：分配后 Available 变成 0，任何进程都无法运行完毕，系统进入不安全状态，<strong>可能发生死锁</strong>。</div></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">(2) 当前状态的安全性：顺着 P3 一路走</span>
+<pre>Work = 1
+P3 需 1 ≤ 1 ✔ 完成 → 释放它占的 2 个 → Work = 1 + 2 = 3
+P2 需 3 ≤ 3 ✔ 完成 → 释放它占的 4 个 → Work = 3 + 4 = 7
+P4 需 2 ≤ 7 ✔ 完成 → 释放它占的 0 个 → Work = 7 + 0 = 7
+P1 需 4 ≤ 7 ✔ 完成 → 释放它占的 2 个 → Work = 7 + 2 = 9 = 总量</pre>
+              <div class="key">(2) <strong>目前处于安全状态</strong>；安全序列如 <code>P3 → P2 → P4 → P1</code>（官方答案还给出 <code>P3 → P4 → P2 → P1</code>、<code>P3 → P2 → P1 → P4</code>，均正确）。</div></div></div>
+            <div class="warn"><strong>易错点：</strong>(1) 别一看 <code>1 ≤ Available 1</code> 就答「能分配」——银行家算法必须<strong>试分配后再做一遍安全性检查</strong>，安全才真给；(2) 进程完成后加回的是它<strong>已占有的 Allocation</strong>（P4 占 0，加 0 不变），不是 Need，也不是最大需求。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="examples">
+      <h2>5.5 真题精讲</h2>
+
+      <div class="example-box">
+        <span class="ex-tag">2026 二-1（6 分）</span>
+        <p><strong>题目：</strong>系统共有 10 台打印机，P1、P2、P3 最大需求分别为 8、7、4，已分配 4、2、2。(1) 系统是否安全？说明理由。(2) P1 再申请 1 台是否可行？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">算两个数</span>
+<pre>Available = 10 − (4+2+2) = 2
+Need: P1 = 8−4 = 4,  P2 = 7−2 = 5,  P3 = 4−2 = 2</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">安全性检查</span>
+<pre>Work=2 → P3 要 2，够 → P3 完成，Work = 2+2 = 4
+Work=4 → P1 要 4，够 → P1 完成，Work = 4+4 = 8
+Work=8 → P2 要 5，够 → P2 完成
+安全序列：P3 → P1 → P2</pre>
+              <div class="key">(1) 安全，理由：存在安全序列 P3→P1→P2。</div></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">P1 申请 1 台</span>
+              <p>1 ≤ Need(P1)=4，1 ≤ Available=2 → 试分配：Available=1，P1 的 Need=3。<br>
+              现在 Available=1：P1 要 3、P2 要 5、P3 要 2 —— <strong>谁都不够</strong>，找不到安全序列。</p>
+              <div class="key">(2) 不可行（分完就不安全了，让 P1 等）。</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2025 第 3 题</span>
+        <p><strong>题目：</strong>系统共有 10 个资源，A、B、C 最大申请 9、5、6，已分配 2、3、2。(1) 当前是否安全？给安全序列。(2) A、C 先后各申请 1 个，能不能满足？</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">初始状态</span>
+<pre>Available = 10 − (2+3+2) = 3
+Need: A=7, B=2, C=4
+3 → B(2) 完成 → 6 → C(4) 完成 → 8 → A(7) 完成
+安全序列：B → C → A</pre></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">A 申请 1 个</span>
+              <p>试分配：Available=2，A 的 Need=6。<br>
+              2 → B(2) 完成 → 5 → C(4) 完成 → 7 → A(6) 完成 → 安全，<strong>可以给</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">接着 C 申请 1 个</span>
+              <p>此时 Available=2，C 的 Need=4。试分配：Available=1，C 的 Need=3。<br>
+              检查：A 要 6、B 要 2、C 要 3，都 &gt; 1 → 找不到安全序列 → <strong>不能给</strong>。</p></div></div>
+            <div class="key">答案：(1) 安全，B→C→A；(2) A 可以，C 不行。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="chapter" id="warn">
+      <h2>5.6 易错点</h2>
+      <div class="warn"><strong>1.</strong> Available = 总资源 − <strong>已分配总和</strong>，不是减「最大需求」。</div>
+      <div class="warn"><strong>2.</strong> 进程跑完后，把它手里的 <strong>Allocation 全部</strong>加回 Work（不是只加一部分）。</div>
+      <div class="warn"><strong>3.</strong> 「试分配后不安全」= 拒绝、让它等，不是「系统死锁」。</div>
+      <div class="warn"><strong>4.</strong> 预防（破坏条件、静态）vs 避免（动态判断安全性、银行家）别答反。</div>
+      <div class="warn"><strong>5.</strong> 四条件要「同时满足」才可能死锁；破坏任意一条就能预防。</div>
+    </section>
+
+    <section class="chapter" id="summary">
+      <h2>5.7 本章小结（一页背完）</h2>
+      <div class="key">
+        <ul style="margin:0 0 0 18px">
+          <li>死锁：互相占着资源又互相等，谁也走不了</li>
+          <li>四条件：<strong>互斥、不剥夺、部分分配（请求与保持）、环路</strong></li>
+          <li>预防：破坏条件——互斥（SPOOLing）/ 不剥夺 / 部分分配（静态分配）/ 环路（有序分配）</li>
+          <li>避免：安全状态 + 银行家算法</li>
+          <li>检测：资源分配图化简；解除：剥夺 / 撤销 / 回退</li>
+          <li>银行家：Need = Max − Allocation；Available = 总量 − ΣAllocation；找 Need ≤ Work → Work += Allocation → 全完成 = 安全</li>
+        </ul>
+      </div>
+    </section>
+
+  
+<div class="pager"><a href="03_第4章_进程与进程管理.html">← 上一篇：03 第4章 进程与 PV</a><a href="05_第6章_处理机调度.html">下一篇：05 第6章 处理机调度 →</a></div>
+</main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>

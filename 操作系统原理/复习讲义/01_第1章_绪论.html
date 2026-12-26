@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第1章 绪论 · 详细讲义</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f8f6f1;--card:#fff;--ink:#1a1a2e;--soft:#4a4a6a;--acc:#2d5a8e;--accL:#e8f0fa;--red:#c0392b;--redL:#fdecea;--grn:#27ae60;--grnL:#eafaf1;--org:#e67e22;--orgL:#fef5e7;--pur:#6c3483;--purL:#f4ecf7;--bd:#e0ddd5;--code:#f0ede6}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.85}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--bd);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.topbar h1{font-size:17px;color:var(--acc)}
+.progress{font-size:13px;color:var(--soft);background:var(--accL);padding:4px 12px;border-radius:12px}
+.layout{display:flex;max-width:1100px;margin:0 auto}
+.sidebar{width:200px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:16px 12px;border-right:1px solid var(--bd);font-size:14px}
+.sidebar a{display:block;padding:6px 10px;color:var(--soft);text-decoration:none;border-radius:6px}
+.sidebar a:hover{background:var(--accL);color:var(--acc)}
+.main{flex:1;padding:24px 32px;min-width:0}
+.chapter{margin-bottom:32px}
+.chapter h2{color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;margin-bottom:14px;font-size:21px}
+.chapter h3{color:var(--ink);margin:22px 0 8px;font-size:17px}
+.chapter h4{color:var(--acc);margin:14px 0 6px;font-size:15px}
+p{margin-bottom:10px}
+.key,.tip,.warn,.routine{padding:12px 16px;border-radius:8px;margin:12px 0;border-left:4px solid}
+.key{background:var(--grnL);border-color:var(--grn)}
+.tip{background:var(--accL);border-color:var(--acc)}
+.warn{background:var(--orgL);border-color:var(--org)}
+.routine{background:var(--purL);border-color:var(--pur)}
+.key strong{color:var(--grn)}.tip strong{color:var(--acc)}.warn strong{color:var(--org)}.routine strong{color:var(--pur)}
+.kp{display:inline-block;background:var(--purL);color:var(--pur);font-size:12px;padding:2px 10px;border-radius:12px;font-weight:600;margin-right:6px}
+.sol-step{display:flex;gap:12px;margin:10px 0;padding:10px 14px;background:var(--card);border-left:4px solid var(--acc);border-radius:0 8px 8px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sol-step .step-num{flex-shrink:0;width:26px;height:26px;background:var(--acc);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px}
+.sol-step .step-content{flex:1}
+.example-box{border:1px solid var(--bd);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--card);position:relative}
+.example-box .ex-tag{position:absolute;top:-10px;left:14px;background:var(--acc);color:#fff;font-size:12px;padding:2px 10px;border-radius:4px;font-weight:600}
+.collapse{margin-top:10px;border:1px dashed var(--bd);border-radius:6px;overflow:hidden;cursor:pointer}
+.collapse-head{padding:8px 14px;background:var(--code);font-size:14px;color:var(--soft);display:flex;justify-content:space-between}
+.collapse .arrow{transition:transform .3s}
+.collapse.open .arrow{transform:rotate(90deg)}
+.collapse-body{max-height:0;overflow:hidden;transition:max-height .3s ease;padding:0 14px}
+.collapse.open .collapse-body{max-height:9000px;padding:10px 14px}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{padding:8px 12px;border:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--accL);color:var(--acc);font-weight:600}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:10px 14px;border-radius:8px;overflow-x:auto;font-family:Consolas,monospace;font-size:14px;line-height:1.5}
+svg{display:block;margin:10px 0}
+@media(max-width:768px){.sidebar{display:none}.main{padding:16px}.topbar{padding:8px 14px}.topbar h1{font-size:14px}}
+
+details.allnav{margin:0 0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:6px 8px}
+details.allnav summary{cursor:pointer;font-weight:700;color:var(--acc);font-size:13px;outline:none;padding:4px 2px}
+details.allnav a{display:block;padding:4px 8px;font-size:13px;border-radius:4px;color:var(--soft);text-decoration:none}
+details.allnav a:hover{background:var(--accL);color:var(--acc)}
+details.allnav a.cur{background:var(--accL);color:var(--acc);font-weight:700}
+.pager{display:flex;justify-content:space-between;gap:10px;margin:30px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+.pager a{display:inline-block;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:8px;color:var(--acc);text-decoration:none;font-size:14px;font-weight:600;max-width:48%}
+.pager a:hover{background:var(--accL)}
+.pager .ph{visibility:hidden}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>📘 第 1 章 绪论 · 详细讲义</h1>
+  <span class="progress" id="progress">阅读进度 0%</span>
+</div>
+<div class="layout">
+  <nav class="sidebar">
+<details class="allnav" open><summary>📚 全部讲义（13 篇）</summary>
+<a href="00_总复习规划.html">🧭 00 总复习规划与题型预测</a>
+<a href="00_复习路线图.html">📡 00 复习路线图</a>
+<a href="01_第1章_绪论.html" class="cur">📘 01 第1章 绪论</a>
+<a href="02_第2-3章_结构与硬件支持_用户接口.html">📘 02 第2-3章 硬件基础 + 用户接口</a>
+<a href="03_第4章_进程与进程管理.html">📘 03 第4章 进程与 PV</a>
+<a href="04_第5章_资源分配与调度.html">📘 04 第5章 死锁与银行家</a>
+<a href="05_第6章_处理机调度.html">📘 05 第6章 处理机调度</a>
+<a href="06_第7章_主存管理.html">📘 06 第7章 主存管理</a>
+<a href="07_第8章_设备管理.html">📘 07 第8章 设备管理</a>
+<a href="08_第9章_文件系统.html">📘 08 第9章 文件系统</a>
+<a href="09_实验与近年必考简答.html">📘 09 简答必背</a>
+<a href="10_真题精讲_2025与2026.html">🎯 10 真题精讲（2026 + 2025）</a>
+<a href="11_考前速通_必背与易错.html">🚀 11 考前速通</a>
+</details>
+
+    <a href="#roadmap">🗺️ 这章考什么</a>
+    <a href="#what">1.1 操作系统是什么</a>
+    <a href="#history">1.2 操作系统怎么来的</a>
+    <a href="#multi">1.3 多道程序设计</a>
+    <a href="#define">1.4 定义与四大特征</a>
+    <a href="#func">1.5 四大管理功能</a>
+    <a href="#examples">1.6 真题精讲</a>
+    <a href="#warn">1.7 易错点</a>
+    <a href="#summary">1.8 本章小结</a>
+  </nav>
+  <main class="main">
+
+    <section class="chapter" id="roadmap">
+      <h2>🗺️ 这章考什么</h2>
+      <div class="key">
+        这章是整门课的「开场白」，考试里以<strong>概念题</strong>（选择、简答）为主，偶尔有一道<strong>多道程序画 CPU 利用率</strong>的计算题（2025 年第 1 题）。<br>
+        考点就 4 个：① 操作系统是什么、在系统里的位置 ② 操作系统的发展（批处理 / 分时 / 实时）③ <strong>多道程序设计</strong>（最重点）④ 操作系统的定义和四大特征。
+      </div>
+      <div class="tip"><strong>怎么学这一章：</strong>把它当成「故事」听——先明白操作系统为什么会出现，后面的概念就顺了。</div>
+    </section>
+
+    <section class="chapter" id="what">
+      <h2>1.1 操作系统是什么、在哪儿</h2>
+
+      <h3>1.1.1 计算机系统的层次</h3>
+      <p>先看一张图，计算机系统是<strong>一层一层叠起来</strong>的：</p>
+      <svg viewBox="0 0 680 250" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <defs>
+          <marker id="ar1" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#4a4a6a"/></marker>
+        </defs>
+        <rect x="230" y="14" width="220" height="34" rx="6" fill="#f4ecf7" stroke="#6c3483"/>
+        <text x="340" y="36" text-anchor="middle" font-size="14" fill="#1a1a2e">用户</text>
+        <rect x="230" y="62" width="220" height="34" rx="6" fill="#e8f0fa" stroke="#2d5a8e"/>
+        <text x="340" y="84" text-anchor="middle" font-size="14" fill="#1a1a2e">应用程序（Word、浏览器…）</text>
+        <rect x="230" y="110" width="220" height="34" rx="6" fill="#eafaf1" stroke="#27ae60"/>
+        <text x="340" y="132" text-anchor="middle" font-size="14" fill="#1a1a2e">操作系统（大管家）</text>
+        <rect x="230" y="158" width="220" height="34" rx="6" fill="#fef5e7" stroke="#e67e22"/>
+        <text x="340" y="180" text-anchor="middle" font-size="14" fill="#1a1a2e">硬件（CPU、内存、磁盘…）</text>
+        <line x1="340" y1="48" x2="340" y2="62" stroke="#4a4a6a" marker-end="url(#ar1)"/>
+        <line x1="340" y1="96" x2="340" y2="110" stroke="#4a4a6a" marker-end="url(#ar1)"/>
+        <line x1="340" y1="144" x2="340" y2="158" stroke="#4a4a6a" marker-end="url(#ar1)"/>
+        <text x="12" y="132" font-size="13" fill="#27ae60">向下：管硬件</text>
+        <text x="470" y="132" font-size="13" fill="#2d5a8e">向上：给接口</text>
+        <text x="340" y="222" text-anchor="middle" font-size="13" fill="#4a4a6a">图 1-1 计算机系统的层次：操作系统夹在中间</text>
+      </svg>
+      <p><strong>人话解释：</strong>用户通过应用程序干活；应用程序要用硬件，但不能直接碰硬件（怕它乱来），于是中间隔了一个「大管家」——操作系统。<br>
+      <strong>操作系统干两件事：</strong></p>
+      <ul style="margin:0 0 10px 20px">
+        <li><strong>向下管硬件：</strong>谁用 CPU、谁用内存、谁用打印机，都由它来分配和调度（CPU 调度、内存分配、设备驱动、文件管理）。</li>
+        <li><strong>向上提供服务：</strong>给应用程序一套统一的「接口」（系统调用、命令），让程序不用关心硬件细节。</li>
+      </ul>
+
+      <h3>1.1.2 操作系统和硬件、用户是相互制约的</h3>
+      <p>不是「谁单方面决定谁」，而是互相影响：</p>
+      <ul style="margin:0 0 10px 20px">
+        <li><strong>硬件对 OS 的限制：</strong>硬件提供 OS 运行的基础环境，同时限制了 OS 能做到什么（比如没有中断机制，OS 就没法做多道程序）。</li>
+        <li><strong>用户和上层软件的需求：</strong>要图形界面还是命令行、单任务还是多任务、要不要交互——这些需求推动 OS 不断进化。</li>
+      </ul>
+
+      <h3>1.1.3 存储程序式计算机</h3>
+      <div class="key">
+        <strong>存储程序式计算机（冯·诺依曼式）的两个特点：</strong>① 由指令流驱动计算；② 集中顺序过程控制——CPU 集中管理，程序计数器（PC）控制顺序，一步步模拟手工操作。<br>
+        <strong>两种模型：</strong>冯·诺依曼（指令和数据放同一个存储器）；哈佛（指令和数据分开放）。
+      </div>
+      <div class="tip"><strong>为什么讲这个？</strong>因为这里藏着一个<strong>核心矛盾</strong>：计算机是「一次只能顺序做一件事」的，但现实世界的问题常常要「同时做好几件事」（一边算、一边等 I/O、一边响应键盘）。操作系统就是用来解决这个矛盾的——所以后面才有「多道程序设计」「并发」。</div>
+    </section>
+
+    <section class="chapter" id="history">
+      <h2>1.2 操作系统是怎么一步步来的</h2>
+
+      <h3>1.2.1 手工操作阶段（1946~1960）</h3>
+      <p>最早的计算机没有操作系统，程序员拿纸带/卡片，人手工把程序输进去、启动、等结果。</p>
+      <div class="key">
+        <strong>问题：人机速度不匹配。</strong>机器越快，人工操作越拖后腿：
+        <table>
+          <tr><th>机器速度</th><th>程序计算时间</th><th>人工操作时间</th><th>人工 : 计算</th></tr>
+          <tr><td>1 万次/秒</td><td>1 小时</td><td>3 分钟</td><td>1 : 20（还能忍）</td></tr>
+          <tr><td>60 万次/秒</td><td>1 分钟</td><td>3 分钟</td><td>3 : 1（人成了瓶颈）</td></tr>
+        </table>
+      </div>
+
+      <h3>1.2.2 批处理阶段</h3>
+      <p><strong>思路：</strong>把多个程序打包（batch）成一批，上一个跑完，系统自动跑下一个，不用人插手。</p>
+      <p><strong>新问题：</strong>CPU 越来越快，但 I/O 设备（输入机、打印机）很慢 → <strong>I/O 成了新瓶颈</strong>，CPU 经常闲着等 I/O。于是就有了多道程序设计。</p>
+      <table>
+        <tr><th>批处理类型</th><th>做法</th><th>问题</th></tr>
+        <tr><td><strong>联机批处理</strong></td><td>作业的输入/输出由主 CPU 亲自处理</td><td>慢速 I/O 设备浪费主 CPU 的时间</td></tr>
+        <tr><td><strong>脱机批处理</strong></td><td>引入<strong>卫星机</strong>（廉价的小处理器，如 MCU）专门负责 I/O，主 CPU 只跟高速存储设备打交道</td><td>卫星机 = 现代 <strong>DMA</strong> 技术的原型</td></tr>
+      </table>
+      <div class="tip"><strong>执行系统：</strong>借助通道和中断技术，由主机控制 I/O；监督程序常驻主存，管作业调度和 I/O 控制。<br>
+      <strong>基本功能：</strong>I/O 控制 + 作业调度；<strong>局限：</strong>主机与外设并行度有限。</div>
+
+      <h3>1.2.4 分时系统（1960~1970）</h3>
+      <p><strong>背景：</strong>计算机很贵，一个人用太浪费，多个用户想同时用一台机器。</p>
+      <div class="key">
+        <strong>分时技术：</strong>把 CPU 时间切成很短的<strong>时间片</strong>（几百毫秒），轮流分给每个用户。谁的时间片用完还没算完，就暂停、排到队尾，等下一轮。<br>
+        <strong>效果：</strong>每个用户都觉得自己独占了一台机器，而且「及时响应」。
+      </div>
+
+      <h3>1.2.5 实时系统</h3>
+      <div class="key">
+        <strong>定义：</strong>能及时响应外部事件，在规定的<strong>截止时间（deadline）</strong>内完成处理。<br>
+        <strong>分类：</strong>硬实时——超时会出大事（飞机控制、导弹制导）；软实时——超时只是效果变差（视频播放、点餐系统）。
+      </div>
+
+      <h3>1.2.6 衍生和多样化阶段</h3>
+      <table>
+        <tr><th>类型</th><th>一句话</th></tr>
+        <tr><td>嵌入式操作系统</td><td>装在资源受限的设备里（手机、微波炉、相机）</td></tr>
+        <tr><td>个人计算机操作系统</td><td>单用户多任务，界面友好（Windows、macOS）</td></tr>
+        <tr><td>网络操作系统</td><td>支持网络协议，能远程访问资源</td></tr>
+        <tr><td>分布式操作系统</td><td>多台机器连在一起，像一个整体（单一系统镜像 SSI），任务动态分配、并行执行</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="multi">
+      <h2>1.3 多道程序设计（重点中的重点）</h2>
+
+      <h3>为什么要有它？</h3>
+      <p>单道程序时：一个程序在算的时候，CPU 忙；它一去等 I/O，CPU 就闲着。<strong>CPU 的时间被白白浪费了。</strong></p>
+
+      <div class="key">
+        <strong>多道程序设计：</strong>主存里<strong>同时放几道相互独立的程序</strong>，在系统控制下<strong>相互穿插运行</strong>——当某道程序因为等 I/O 暂停时，调度另一道程序上 CPU 跑。
+      </div>
+
+      <h3>看一张图（2025 年第 1 题就是它）</h3>
+      <svg viewBox="0 0 680 240" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <text x="10" y="54" font-size="13" fill="#1a1a2e">CPU</text>
+        <text x="10" y="112" font-size="13" fill="#1a1a2e">输入机</text>
+        <text x="10" y="170" font-size="13" fill="#1a1a2e">打印机</text>
+        <!-- CPU row -->
+        <rect x="60" y="34" width="104" height="30" fill="#e8f0fa" stroke="#2d5a8e"/><text x="112" y="54" text-anchor="middle" font-size="12">A 计算</text>
+        <rect x="164" y="34" width="103" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="215" y="54" text-anchor="middle" font-size="12">B 计算</text>
+        <rect x="267" y="34" width="62" height="30" fill="#f0ede6" stroke="#999"/><text x="298" y="54" text-anchor="middle" font-size="11">空闲</text>
+        <rect x="329" y="34" width="207" height="30" fill="#e8f0fa" stroke="#2d5a8e"/><text x="432" y="54" text-anchor="middle" font-size="12">A 计算</text>
+        <rect x="536" y="34" width="104" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="588" y="54" text-anchor="middle" font-size="12">B 计算</text>
+        <!-- input row -->
+        <rect x="164" y="92" width="165" height="30" fill="#e8f0fa" stroke="#2d5a8e"/><text x="246" y="112" text-anchor="middle" font-size="12">A 输入 80ms</text>
+        <!-- printer row -->
+        <rect x="267" y="150" width="207" height="30" fill="#eafaf1" stroke="#27ae60"/><text x="370" y="170" text-anchor="middle" font-size="12">B 打印 100ms</text>
+        <!-- ticks -->
+        <line x1="60" y1="186" x2="640" y2="186" stroke="#4a4a6a"/>
+        <line x1="60" y1="182" x2="60" y2="192" stroke="#4a4a6a"/><text x="60" y="208" text-anchor="middle" font-size="11">0</text>
+        <line x1="164" y1="182" x2="164" y2="192" stroke="#4a4a6a"/><text x="164" y="208" text-anchor="middle" font-size="11">50</text>
+        <line x1="267" y1="182" x2="267" y2="192" stroke="#4a4a6a"/><text x="267" y="208" text-anchor="middle" font-size="11">100</text>
+        <line x1="329" y1="182" x2="329" y2="192" stroke="#4a4a6a"/><text x="329" y="208" text-anchor="middle" font-size="11">130</text>
+        <line x1="536" y1="182" x2="536" y2="192" stroke="#4a4a6a"/><text x="536" y="208" text-anchor="middle" font-size="11">230</text>
+        <line x1="640" y1="182" x2="640" y2="192" stroke="#4a4a6a"/><text x="640" y="208" text-anchor="middle" font-size="11">280</text>
+        <text x="340" y="232" text-anchor="middle" font-size="12" fill="#4a4a6a">图 1-2 多道程序运行时间轴（2025 第 1 题）：CPU 空闲 100~130ms</text>
+      </svg>
+      <p><strong>怎么读这张图：</strong></p>
+      <ol style="margin:0 0 10px 20px">
+        <li>A 先拿到 CPU：0~50ms 计算（蓝色）；50ms 时 A 去输入（50~130ms），CPU 空出来 → 换 B 上（50~100ms 计算）。</li>
+        <li>B 算完也去打印（100~200ms）。这时 A 还在输入、B 还在打印 → <strong>两个都在等 I/O，CPU 空着（100~130ms，灰色）</strong>。</li>
+        <li>130ms A 输入完 → A 计算（130~230ms）；230ms A 结束，B 打印完等着 → B 计算（230~280ms）。</li>
+      </ol>
+
+      <h3>多道程序设计的三个特征</h3>
+      <table>
+        <tr><th>特征</th><th>意思</th></tr>
+        <tr><td><strong>多道</strong></td><td>内存里同时放着好几个独立的程序</td></tr>
+        <tr><td><strong>宏观并行</strong></td><td>从整体看，好几个程序「同时」在往前推进</td></tr>
+        <tr><td><strong>微观串行</strong></td><td>但 CPU 只有一个，同一时刻只跑一个程序（轮流来）</td></tr>
+      </table>
+      <div class="key">
+        <strong>物质基础：</strong>足够容量的<strong>主存</strong>（内存不够大，放不下多道程序）。<br>
+        <strong>辅助技术（2020 真题）：</strong><strong>通道（或 DMA） + 中断</strong>。<br>
+        <strong>好处：</strong>CPU 等 I/O 的时候去跑别的程序 → CPU 利用率提高、系统吞吐量提高。
+      </div>
+    </section>
+
+    <section class="chapter" id="define">
+      <h2>1.4 操作系统的定义与四大特征</h2>
+      <div class="key">
+        <strong>定义：</strong>操作系统是大型软件系统，负责计算机软、硬件资源的分配，控制和协调并发活动，为用户和其他软件提供便捷接口与环境。
+      </div>
+
+      <h3>特征一：并发（concurrency）</h3>
+      <p>两个或多个事件在<strong>同一时间间隔内</strong>发生——注意是「时间间隔内交替发生」，不是「同一时刻同时发生」。</p>
+      <svg viewBox="0 0 680 200" style="width:100%;background:#fff;border:1px solid #e0ddd5;border-radius:8px">
+        <text x="20" y="26" font-size="14" font-weight="bold" fill="#2d5a8e">并发（单核：轮流跑）</text>
+        <rect x="20" y="44" width="60" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="50" y="63" text-anchor="middle" font-size="12">A</text>
+        <rect x="80" y="44" width="60" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="110" y="63" text-anchor="middle" font-size="12">B</text>
+        <rect x="140" y="44" width="60" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="170" y="63" text-anchor="middle" font-size="12">A</text>
+        <rect x="200" y="44" width="60" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="230" y="63" text-anchor="middle" font-size="12">B</text>
+        <rect x="260" y="44" width="50" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="285" y="63" text-anchor="middle" font-size="12">A</text>
+        <text x="20" y="104" font-size="12" fill="#4a4a6a">同一时刻只有一个在跑，但一段时间内两个都推进了</text>
+        <text x="370" y="26" font-size="14" font-weight="bold" fill="#2d5a8e">并行（多核：同时跑）</text>
+        <rect x="370" y="38" width="200" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="470" y="57" text-anchor="middle" font-size="12">核 1：A</text>
+        <rect x="370" y="72" width="200" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="470" y="91" text-anchor="middle" font-size="12">核 2：B</text>
+        <text x="370" y="124" font-size="12" fill="#4a4a6a">同一时刻两个都在跑（要多个核）</text>
+        <text x="340" y="170" text-anchor="middle" font-size="12" fill="#4a4a6a">图 1-3 并发 vs 并行</text>
+      </svg>
+      <div class="tip"><strong>记法：</strong>并发 = 「唱一句再吃一口」（交替）；并行 = 「边走边吃」（同时）。<strong>并行一定意味着并发，并发不一定是并行。</strong></div>
+
+      <h3>特征二：共享（sharing）</h3>
+      <p>系统资源可以供多个并发进程共同使用，有两种共享方式：</p>
+      <ul style="margin:0 0 10px 20px">
+        <li><strong>时分复用：</strong>按时间分——CPU 切成时间片轮流给各个进程用。</li>
+        <li><strong>空分复用：</strong>按空间分——内存划成几块，同时放多道程序。</li>
+      </ul>
+
+      <h3>特征三：虚拟（virtualization）</h3>
+      <p>把一个物理实体变成多个「逻辑上的」对应物，让每个使用者都以为自己在独占：</p>
+      <ul style="margin:0 0 10px 20px">
+        <li>多道技术 → 每个程序都以为自己<strong>独占内存</strong>；</li>
+        <li>分时技术 → 每个进程都以为自己<strong>独占 CPU</strong>。</li>
+      </ul>
+
+      <h3>特征四：不确定（异步性，asynchrony）</h3>
+      <p>多个作业的执行顺序不确定、单个作业的执行时间不确定——但结果必须一样。操作系统负责协调这些异步活动。</p>
+    </section>
+
+    <section class="chapter" id="func">
+      <h2>1.5 操作系统的四大管理功能</h2>
+      <table>
+        <tr><th>系统资源</th><th>对应的管理功能</th></tr>
+        <tr><td>处理机（CPU）</td><td>处理机管理</td></tr>
+        <tr><td>存储器（内存）</td><td>存储器管理</td></tr>
+        <tr><td>I/O 设备</td><td>设备管理</td></tr>
+        <tr><td>软件资源（文件）</td><td>信息管理 / 文件系统管理</td></tr>
+      </table>
+      <div class="key">简答/填空直接写这四条：<strong>处理机管理、存储器管理、设备管理、信息（文件）管理</strong>。</div>
+    </section>
+
+    <section class="chapter" id="examples">
+      <h2>1.6 真题精讲</h2>
+
+      <div class="example-box">
+        <span class="ex-tag">2025 第 1 题</span>
+        <p><strong>题目：</strong>进程 A：计算 50ms → 输入 80ms → 计算 100ms；进程 B：计算 50ms → 打印 100ms → 计算 50ms。A 先拿到 CPU（0 时刻）。(1) 画运行图 (2) CPU 哪些时间段空闲？(3) 求 CPU 利用率。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">画三行时间轴</span>
+              <p>CPU 一行、输入机一行、打印机一行，横轴是时间（ms）：</p>
+              <svg viewBox="0 0 680 178" style="width:100%;background:#fff;border:1px solid var(--bd);border-radius:8px">
+  <text x="6" y="38" font-size="11" fill="#1a1a2e">CPU</text>
+  <text x="6" y="83" font-size="11" fill="#1a1a2e">输入机</text>
+  <text x="6" y="128" font-size="11" fill="#1a1a2e">打印机</text>
+  <rect x="50" y="16" width="102.5" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="101" y="35" text-anchor="middle" font-size="11">A 计算 50</text>
+  <rect x="152.5" y="16" width="102.5" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="204" y="35" text-anchor="middle" font-size="11">B 计算 50</text>
+  <rect x="255" y="16" width="61.5" height="28" fill="#fdecea" stroke="#c0392b" stroke-dasharray="4,2"/><text x="286" y="35" text-anchor="middle" font-size="10" fill="#c0392b">空闲 30</text>
+  <rect x="316.5" y="16" width="205" height="28" fill="#e8f0fa" stroke="#2d5a8e"/><text x="419" y="35" text-anchor="middle" font-size="11">A 计算 100</text>
+  <rect x="521.5" y="16" width="102.5" height="28" fill="#eafaf1" stroke="#27ae60"/><text x="573" y="35" text-anchor="middle" font-size="11">B 计算 50</text>
+  <rect x="152.5" y="61" width="164" height="28" fill="#fef5e7" stroke="#e67e22"/><text x="234" y="80" text-anchor="middle" font-size="11">A 输入 80（50~130）</text>
+  <rect x="255" y="106" width="205" height="28" fill="#f4ecf7" stroke="#6c3483"/><text x="357" y="125" text-anchor="middle" font-size="11">B 打印 100（100~200）</text>
+  <line x1="50" y1="148" x2="624" y2="148" stroke="#4a4a6a"/>
+  <text x="50" y="166" text-anchor="middle" font-size="10">0</text>
+  <text x="152.5" y="166" text-anchor="middle" font-size="10">50</text>
+  <text x="255" y="166" text-anchor="middle" font-size="10">100</text>
+  <text x="316.5" y="166" text-anchor="middle" font-size="10">130</text>
+  <text x="460" y="166" text-anchor="middle" font-size="10">200</text>
+  <text x="521.5" y="166" text-anchor="middle" font-size="10">230</text>
+  <text x="624" y="166" text-anchor="middle" font-size="10">280ms</text>
+</svg>
+<p style="text-align:center;font-size:12px;color:var(--soft);margin-top:-4px">图 1-4 2025 第 1 题运行图：CPU 空闲 100~130ms，忙碌 250/280 ≈ 89.3%</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">一步步排</span>
+              <p>A 0~50 计算 → 50 去输入（50~130）；<br>
+              CPU 空出来 → B 50~100 计算 → 100 去打印（100~200）；<br>
+              100~130 两个都在等 I/O → <strong>CPU 空闲 30ms</strong>；<br>
+              130 A 输入完 → A 计算 130~230；<br>
+              230 A 结束 → B 计算 230~280。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">算利用率</span>
+              <p>CPU 干活 = 50 + 50 + 100 + 50 = 250ms；总时间 = 280ms；<br>
+              利用率 = 250 ÷ 280 ≈ <strong>89.3%</strong>。</p></div></div>
+            <div class="key">答案：(2) 空闲 100~130ms，共 30ms；(3) 89.3%。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2020 卷 一</span>
+        <p><strong>题目：</strong>(1) 多道程序设计需要哪些辅助技术？(2) 它和分时技术有什么异同？多道批处理施行抢占还是非抢占调度？(3) 三个程序 A（算 1s、输入 2s、算 1s）、B（算 1s、打印 3s、算 1s）、C（算 2s），画 CPU 时间轨迹。</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看解答 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <div class="sol-step"><span class="step-num">1</span><div class="step-content"><span class="kp">辅助技术</span><p><strong>通道（或 DMA）和中断</strong>。</p></div></div>
+            <div class="sol-step"><span class="step-num">2</span><div class="step-content"><span class="kp">异同</span>
+              <p><strong>相同：</strong>都是多道/多用户共享资源，提高利用率。<br>
+              <strong>不同：</strong>多道主要用于批处理系统，不切时间片；分时把 CPU 切成时间片轮转。<br>
+              <strong>调度：</strong>多道批处理是<strong>非抢占</strong>——系统不能强行打断正在用 CPU 的程序。</p></div></div>
+            <div class="sol-step"><span class="step-num">3</span><div class="step-content"><span class="kp">画 CPU 轨迹</span>
+<pre>0-1: A 计算（1s）→ A 去输入 1-3
+1-2: B 计算（1s）→ B 去打印 2-5
+2-4: C 计算（2s）完成
+4-5: A 计算（1s）完成
+5-6: B 计算（1s）完成
+CPU：A(0-1) → B(1-2) → C(2-4) → A(4-5) → B(5-6)  全程无空闲</pre></div></div>
+            <div class="key">辅助技术 = 通道/DMA + 中断；不可抢占；CPU 轨迹见上。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <span class="ex-tag">2022 卷 选择</span>
+        <p><strong>题目：</strong>(1) 为了让所有用户都能得到及时的响应，该操作系统应该是（ ）A. 多道批处理 B. 分时 C. 实时 D. 网络<br>
+        (2) 多道程序设计技术的作用是提高 CPU 和外部设备的（ ）A. 灵活性 B. 并行性 C. 实时性 D. 系统吞吐率</p>
+        <div class="collapse" onclick="this.classList.toggle('open')">
+          <div class="collapse-head">点开看答案 <span class="arrow">▶</span></div>
+          <div class="collapse-body">
+            <p>(1) <strong>B 分时</strong>——「及时响应所有用户」就是分时系统的特点。<br>
+            (2) <strong>D 系统吞吐率</strong>——多道让 CPU 和 I/O 都不闲着，单位时间干的活变多。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="warn">
+      <h2>1.7 易错点</h2>
+      <div class="warn"><strong>1.</strong> 多道的辅助技术 = <strong>通道（或 DMA）+ 中断</strong>，别只写「中断」。</div>
+      <div class="warn"><strong>2.</strong> 多道批处理是<strong>非抢占</strong>；分时才是抢占（时间片用完就换人）。</div>
+      <div class="warn"><strong>3.</strong> 并发 ≠ 并行：并发是交替（同一时间间隔），并行是同时（同一时刻，要多核）。</div>
+      <div class="warn"><strong>4.</strong> 多道的物质基础是「足够大的<strong>主存</strong>」，不是 CPU、不是通道。</div>
+      <div class="warn"><strong>5.</strong> 画 CPU 利用率：只算计算段（I/O 不算）；总时间算到最后一个进程结束。</div>
+    </section>
+
+    <section class="chapter" id="summary">
+      <h2>1.8 本章小结（一页背完）</h2>
+      <div class="key">
+        <ul style="margin:0 0 0 18px">
+          <li>层次：<strong>硬件 → 操作系统 → 应用程序 → 用户</strong></li>
+          <li>存储程序式计算机：指令流驱动、集中顺序过程控制；冯诺依曼（指令数据同存）/ 哈佛（分开存）</li>
+          <li>发展：手工操作 → 批处理（联机 / 脱机 + 卫星机）→ 多道程序 → 分时（时间片）→ 实时（硬 / 软）→ 嵌入式 / PC / 网络 / 分布式</li>
+          <li>多道程序设计：内存放几道程序穿插运行；宏观并行、微观串行；物质基础 = 主存；辅助技术 = 通道/DMA + 中断</li>
+          <li>定义：管资源、控并发、提供接口</li>
+          <li>四大特征：<strong>并发、共享、虚拟、不确定（异步）</strong></li>
+          <li>四大功能：处理机管理、存储器管理、设备管理、信息（文件）管理</li>
+        </ul>
+      </div>
+    </section>
+
+  
+<div class="pager"><a href="00_复习路线图.html">← 上一篇：00 复习路线图</a><a href="02_第2-3章_结构与硬件支持_用户接口.html">下一篇：02 第2-3章 硬件基础 + 用户接口 →</a></div>
+</main>
+</div>
+<script>
+window.addEventListener('scroll',()=>{const d=document.documentElement;const p=d.scrollTop/(d.scrollHeight-window.innerHeight)*100;const e=document.getElementById('progress');if(e)e.textContent='阅读进度 '+Math.min(100,Math.round(p))+'%';});
+</script>
+</body>
+</html>
